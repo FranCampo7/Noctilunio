@@ -145,8 +145,8 @@ const formSuccessMsg  = document.getElementById('formSuccessMsg');
 
 let productoActual = {};
 
-function abrirPedido(nombre, precio) {
-  productoActual = { nombre, precio };
+function abrirPedido(nombre, precio, requiereTalle = false) {
+  productoActual = { nombre, precio, requiereTalle };
   modalMerchTitle.textContent = 'PEDIDO';
   modalMerchProduct.textContent = nombre;
   modalMerchPrice.textContent = `$${precio.toLocaleString('es-AR')}`;
@@ -168,33 +168,52 @@ window.cerrarModalMerch = cerrarModalMerch;
 // Submit del formulario de merch — EmailJS
 formMerch.addEventListener('submit', async e => {
   e.preventDefault();
+
+  // VALIDACIÓN
+  const nombre = formMerch.nombre.value.trim();
+  const email  = formMerch.email.value.trim();
+  const tel    = formMerch.tel.value.trim();
+  const talle  = formMerch.talle.value;
+
+  if (!nombre) {
+    alert('Por favor ingresá tu nombre completo.');
+    return;
+  }
+  if (!tel) {
+    alert('Por favor ingresá tu teléfono o WhatsApp.');
+    return;
+  }
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    alert('Por favor ingresá un email válido.');
+    return;
+  }
+  if (productoActual.requiereTalle && talle === '—') {
+    alert('Por favor seleccioná un talle.');
+    return;
+  }
+
   const btn = formMerch.querySelector('.btn-enviar');
   btn.disabled    = true;
   btn.textContent = 'ENVIANDO...';
 
   const datos = {
-    nombre:    formMerch.nombre.value.trim(),
-    email:     formMerch.email.value.trim(),
-    tel:       formMerch.tel.value.trim(),
-    talle:     formMerch.talle ? formMerch.talle.value : '—',
-    producto:  productoActual.nombre,
-    precio:    `$${productoActual.precio.toLocaleString('es-AR')}`,
-    notas:     formMerch.notas.value.trim() || 'Sin notas',
+    nombre:   nombre,
+    email:    email,
+    tel:      tel,
+    talle:    talle,
+    producto: productoActual.nombre,
+    precio:   `$${productoActual.precio.toLocaleString('es-AR')}`,
+    notas:    formMerch.notas.value.trim() || 'Sin notas',
   };
 
   try {
-      await emailjs.send(
-        'service_ix7jebq',
-        'template_2g50y4b',  // ← tu ID real
-        { ...datos, alias: 'noctilunio' }
-      );
+    await emailjs.send(
+      'service_ix7jebq',
+      'template_2g50y4b',
+      { ...datos, alias: 'noctilunio' }
+    );
 
-      // éxito
-      formMerch.style.display = 'none';
-      formSuccessMsg.style.display = 'block';
-
-    // Éxito
-    formMerch.style.display   = 'none';
+    formMerch.style.display      = 'none';
     formSuccessMsg.style.display = 'block';
 
   } catch (err) {
