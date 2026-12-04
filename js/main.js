@@ -35,7 +35,8 @@ function irA(seccionId) {
 // Navegación por URL hash al cargar
 function handleHash() {
   const hash = window.location.hash.replace('#', '') || 'inicio';
-  irA(hash);
+  const existe = [...sections].some(s => s.id === hash);
+  irA(existe ? hash : 'inicio');
 }
 
 window.addEventListener('hashchange', handleHash);
