@@ -211,7 +211,7 @@ formMerch.addEventListener('submit', async e => {
     await emailjs.send(
       'service_ix7jebq',
       'template_2g50y4b',
-      { ...datos, alias: 'noctilunio' }
+      { ...datos, alias: 'noctilunio.musica' }
     );
 
     formMerch.style.display      = 'none';
