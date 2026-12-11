@@ -3,6 +3,22 @@
    ============================================= */
 
 /* ============================================
+   DATOS CENTRALIZADOS
+   Cambiar acá y se actualiza en todo el sitio.
+   En el HTML: <span data-config="clave">valor de respaldo</span>
+   ============================================ */
+const CONFIG = {
+  alias: 'noctilunio.musica',
+};
+
+function aplicarConfig() {
+  document.querySelectorAll('[data-config]').forEach(el => {
+    const valor = CONFIG[el.dataset.config];
+    if (valor != null) el.textContent = valor;
+  });
+}
+
+/* ============================================
    NAVEGACIÓN (SPA)
    ============================================ */
 const sections     = document.querySelectorAll('.page-section');
@@ -211,7 +227,7 @@ formMerch.addEventListener('submit', async e => {
     await emailjs.send(
       'service_ix7jebq',
       'template_2g50y4b',
-      { ...datos, alias: 'noctilunio.musica' }
+      { ...datos, alias: CONFIG.alias }
     );
 
     formMerch.style.display      = 'none';
@@ -375,6 +391,9 @@ if (formContacto) {
 document.addEventListener('DOMContentLoaded', () => {
   // Cargar EmailJS (solo necesario si usás el form de merch)
   // La librería se carga en el HTML con un script tag
+
+  // Datos centralizados (alias, etc.)
+  aplicarConfig();
 
   // Inicializar navegación
   handleHash();
