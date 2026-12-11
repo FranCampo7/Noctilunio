@@ -9,12 +9,27 @@
    ============================================ */
 const CONFIG = {
   alias: 'noctilunio.musica',
+
+  // Precio por categoría de merch. requiereTalle: pide talle en el pedido.
+  // En el HTML: <span data-precio="categoria">  y  abrirPedido('Nombre', 'categoria')
+  merch: {
+    remera:   { precio: 25000, requiereTalle: true },
+    totebag:  { precio: 20000 },
+    fanzine:  { precio: 7000 },
+    stickers: { precio: 3000 },
+  },
 };
+
+const formatoPrecio = n => `$${n.toLocaleString('es-AR')}`;
 
 function aplicarConfig() {
   document.querySelectorAll('[data-config]').forEach(el => {
     const valor = CONFIG[el.dataset.config];
     if (valor != null) el.textContent = valor;
+  });
+  document.querySelectorAll('[data-precio]').forEach(el => {
+    const cat = CONFIG.merch[el.dataset.precio];
+    if (cat) el.textContent = formatoPrecio(cat.precio);
   });
 }
 
@@ -162,11 +177,16 @@ const formSuccessMsg  = document.getElementById('formSuccessMsg');
 
 let productoActual = {};
 
-function abrirPedido(nombre, precio, requiereTalle = false) {
-  productoActual = { nombre, precio, requiereTalle };
+function abrirPedido(nombre, categoria) {
+  const cat = CONFIG.merch[categoria];
+  if (!cat) {
+    console.error(`abrirPedido: categoría desconocida "${categoria}"`);
+    return;
+  }
+  productoActual = { nombre, precio: cat.precio, requiereTalle: !!cat.requiereTalle };
   modalMerchTitle.textContent = 'PEDIDO';
   modalMerchProduct.textContent = nombre;
-  modalMerchPrice.textContent = `$${precio.toLocaleString('es-AR')}`;
+  modalMerchPrice.textContent = formatoPrecio(cat.precio);
   formMerch.reset();
   formMerch.style.display = 'block';
   formSuccessMsg.style.display = 'none';
@@ -219,7 +239,7 @@ formMerch.addEventListener('submit', async e => {
     tel:      tel,
     talle:    talle,
     producto: productoActual.nombre,
-    precio:   `$${productoActual.precio.toLocaleString('es-AR')}`,
+    precio:   formatoPrecio(productoActual.precio),
     notas:    formMerch.notas.value.trim() || 'Sin notas',
   };
 
