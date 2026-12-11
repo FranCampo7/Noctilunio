@@ -35,6 +35,19 @@ node_modules/
 npm-debug.log*
 package-lock.json
 
+# ─── PRIVADO / NOTAS INTERNAS (el repo es público) ───
+CLAUDE.md
+CLAUDE.local.md
+.claude/
+*.xlsx
+*.xls
+*.csv
+
+# ─── SECRETOS (por si se suman Workers / APIs) ───
+.env
+.env.*
+.dev.vars
+
 # ─── MISCELÁNEA ─────────────────────────────────
 *.zip
 *.rar
