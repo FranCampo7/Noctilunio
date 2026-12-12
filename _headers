@@ -1,0 +1,19 @@
+# Caché del navegador (Netlify y Cloudflare Pages leen este mismo archivo).
+#
+# Solo se cachea largo lo que cambia de URL cuando cambia su contenido:
+# - css/ y js/: index.html los carga con ?v=AAAAMMDD; subir ese número
+#   en cada cambio (ver CLAUDE.md).
+# - mp3: si se reemplaza el audio, usar un nombre de archivo nuevo.
+# El resto (HTML, imágenes, PDF) queda con el comportamiento por defecto,
+# porque hay fotos que se renumeran con el mismo nombre (1.webp, 2.webp...).
+#
+# 30 días (2592000 s), sin "immutable": si algo se escapa, se corrige solo.
+
+/css/*
+  Cache-Control: public, max-age=2592000
+
+/js/*
+  Cache-Control: public, max-age=2592000
+
+/vamos-a-jugar-128.mp3
+  Cache-Control: public, max-age=2592000
