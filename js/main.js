@@ -5,10 +5,17 @@
 /* ============================================
    DATOS CENTRALIZADOS
    Cambiar acá y se actualiza en todo el sitio.
-   En el HTML: <span data-config="clave">valor de respaldo</span>
+   En el HTML (las claves admiten puntos, ej. "manager.instagram"):
+     <span data-config="clave">valor de respaldo</span>     → texto
+     <a data-instagram="clave" href="...">@usuario</a>      → link + "@usuario"
    ============================================ */
 const CONFIG = {
   alias: 'noctilunio.musica',
+
+  // Usuario de Instagram, sin @ ni URL.
+  manager: {
+    instagram: 'agencia.emme',
+  },
 
   // Precio por categoría de merch. requiereTalle: pide talle en el pedido.
   // En el HTML: <span data-precio="categoria">  y  abrirPedido('Nombre', 'categoria')
@@ -22,10 +29,20 @@ const CONFIG = {
 
 const formatoPrecio = n => `$${n.toLocaleString('es-AR')}`;
 
+// Lee una clave con puntos del CONFIG: leerConfig('manager.instagram')
+const leerConfig = clave =>
+  clave.split('.').reduce((obj, parte) => (obj == null ? undefined : obj[parte]), CONFIG);
+
 function aplicarConfig() {
   document.querySelectorAll('[data-config]').forEach(el => {
-    const valor = CONFIG[el.dataset.config];
+    const valor = leerConfig(el.dataset.config);
     if (valor != null) el.textContent = valor;
+  });
+  document.querySelectorAll('[data-instagram]').forEach(el => {
+    const usuario = leerConfig(el.dataset.instagram);
+    if (!usuario) return;
+    el.href = `https://www.instagram.com/${usuario}/`;
+    el.textContent = `@${usuario}`;
   });
   document.querySelectorAll('[data-precio]').forEach(el => {
     const cat = CONFIG.merch[el.dataset.precio];
