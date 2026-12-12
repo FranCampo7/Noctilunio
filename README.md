@@ -9,7 +9,7 @@ noctilunio/
 │   └── main.css        ← TODO el CSS centralizado (variables, secciones, responsive)
 ├── js/
 │   └── main.js         ← TODO el JS (nav, galería, merch, fanzine, formularios)
-├── fotos fondo/        ← Imágenes del slideshow del fondo (fondo1.webp, fondo2.webp, fondo3.webp)
+├── fotos-fondo/        ← Imágenes del slideshow del fondo (fondo1.webp, fondo2.webp, fondo3.webp)
 ├── fotos-shows/        ← Carpetas por show, cada una con portada.webp + 1.webp, 2.webp...
 │   ├── chili/
 │   ├── terraza/

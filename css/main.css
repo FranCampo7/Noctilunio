@@ -68,9 +68,9 @@ a { text-decoration: none; color: inherit; }
   animation: fadeSlide 18s infinite;
 }
 
-.bg-slideshow div:nth-child(1) { background-image: url('../fotos fondo/fondo1.webp'); animation-delay: 0s; }
-.bg-slideshow div:nth-child(2) { background-image: url('../fotos fondo/fondo2.webp'); animation-delay: 6s; }
-.bg-slideshow div:nth-child(3) { background-image: url('../fotos fondo/fondo3.webp'); animation-delay: 12s; }
+.bg-slideshow div:nth-child(1) { background-image: url('../fotos-fondo/fondo1.webp'); animation-delay: 0s; }
+.bg-slideshow div:nth-child(2) { background-image: url('../fotos-fondo/fondo2.webp'); animation-delay: 6s; }
+.bg-slideshow div:nth-child(3) { background-image: url('../fotos-fondo/fondo3.webp'); animation-delay: 12s; }
 
 @keyframes fadeSlide {
   0%  { opacity: 0; transform: scale(1); }
