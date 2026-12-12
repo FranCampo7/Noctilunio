@@ -253,6 +253,12 @@ a { text-decoration: none; color: inherit; }
   text-align: center;
 }
 
+/* Título sin subtítulo: mismo aire que las secciones con subtítulo
+   (8px + línea de subtítulo + 50px ≈ 74px, medido en el navegador) */
+.section-title + :not(.section-subtitle) {
+  margin-top: 74px;
+}
+
 .section-subtitle {
   text-align: center;
   color: var(--color-text-muted);
