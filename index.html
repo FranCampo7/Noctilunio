@@ -934,13 +934,12 @@
       <span>▶</span>VAMOS A JUGAR
     </div>
     <!--
-      IMPORTANTE: Convertí Vamos a Jugar.wav a MP3 antes de subir a producción.
-      El archivo WAV original pesa 83MB y no es viable para web.
-      Usá un convertidor online o ffmpeg: ffmpeg -i "Vamos a Jugar.wav" -q:a 2 vamos-a-jugar.mp3
-      Luego actualizá el src abajo.
+      Audio para web: MP3 128 kbps (~4,6 MB) generado desde el export de Pro Tools:
+        ffmpeg -i vamos-a-jugar.mp3 -map 0:a -map_metadata -1 -c:a libmp3lame -b:a 128k vamos-a-jugar-128.mp3
+      Si se reemplaza el audio, usar un nombre de archivo nuevo (los navegadores lo guardan hasta 4 h).
     -->
     <audio class="player-audio" controls>
-      <source src="vamos-a-jugar.mp3" type="audio/mpeg">
+      <source src="vamos-a-jugar-128.mp3" type="audio/mpeg">
     </audio>
   </div>
 
