@@ -26,7 +26,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600&family=Oswald:wght@400;500;700&display=swap" rel="stylesheet">
 
   <!-- CSS principal -->
-  <link rel="stylesheet" href="css/main.css?v=20261211d">
+  <link rel="stylesheet" href="css/main.css?v=20261211e">
 
   <!-- EmailJS (para el formulario de merch) -->
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
@@ -79,6 +79,7 @@
 
       <h2 class="modal-merch-title" id="modalMerchTitle">PEDIDO</h2>
       <p class="modal-merch-product" id="modalMerchProduct"></p>
+      <p class="merch-aviso merch-aviso--modal" id="modalMerchAviso" hidden></p>
 
       <form id="formMerch" novalidate>
 
@@ -683,6 +684,7 @@
       <!-- TOTEBAGS -->
       <details class="merch-category">
         <summary>👜 TOTEBAGS</summary>
+        <p class="merch-aviso" data-aviso="totebag">Preventa · Demora estimada: 10 días</p>
         <div class="merch-grid">
 
           <div class="product-card">
@@ -944,7 +946,7 @@
   </div>
 
   <!-- JS Principal -->
-  <script src="js/main.js?v=20261211d"></script>
+  <script src="js/main.js?v=20261211e"></script>
 
 </body>
 </html>

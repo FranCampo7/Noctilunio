@@ -26,11 +26,15 @@ const CONFIG = {
     instagram: 'agencia.emme',
   },
 
-  // Precio por categoría de merch. requiereTalle: pide talle en el pedido.
+  // Merch por categoría.
+  //   precio:        en pesos, sin puntos.
+  //   requiereTalle: el pedido exige elegir talle.
+  //   aviso:         texto opcional que se muestra en la categoría
+  //                  (<p data-aviso="categoria">) y en el modal de pedido.
   // En el HTML: <span data-precio="categoria">  y  abrirPedido('Nombre', 'categoria')
   merch: {
     remera:   { precio: 25000, requiereTalle: true },
-    totebag:  { precio: 20000 },
+    totebag:  { precio: 20000, aviso: 'Preventa · Demora estimada: 10 días' },
     fanzine:  { precio: 7000 },
     stickers: { precio: 3000 },
   },
@@ -64,6 +68,11 @@ function aplicarConfig() {
   document.querySelectorAll('[data-precio]').forEach(el => {
     const cat = CONFIG.merch[el.dataset.precio];
     if (cat) el.textContent = formatoPrecio(cat.precio);
+  });
+  document.querySelectorAll('[data-aviso]').forEach(el => {
+    const aviso = CONFIG.merch[el.dataset.aviso]?.aviso;
+    el.textContent = aviso || '';
+    el.hidden = !aviso;
   });
 }
 
@@ -207,6 +216,7 @@ const modalMerch      = document.getElementById('modalMerch');
 const modalMerchTitle = document.getElementById('modalMerchTitle');
 const modalMerchProduct = document.getElementById('modalMerchProduct');
 const modalMerchPrice = document.getElementById('modalMerchPrice');
+const modalMerchAviso = document.getElementById('modalMerchAviso');
 const formMerch       = document.getElementById('formMerch');
 const formSuccessMsg  = document.getElementById('formSuccessMsg');
 
@@ -222,6 +232,8 @@ function abrirPedido(nombre, categoria) {
   modalMerchTitle.textContent = 'PEDIDO';
   modalMerchProduct.textContent = nombre;
   modalMerchPrice.textContent = formatoPrecio(cat.precio);
+  modalMerchAviso.textContent = cat.aviso || '';
+  modalMerchAviso.hidden = !cat.aviso;
   formMerch.reset();
   formMerch.style.display = 'block';
   formSuccessMsg.style.display = 'none';
