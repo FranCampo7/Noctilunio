@@ -5,14 +5,23 @@
 /* ============================================
    DATOS CENTRALIZADOS
    Cambiar acá y se actualiza en todo el sitio.
-   En el HTML (las claves admiten puntos, ej. "manager.instagram"):
-     <span data-config="clave">valor de respaldo</span>     → texto
-     <a data-instagram="clave" href="...">@usuario</a>      → link + "@usuario"
+   En el HTML (las claves admiten puntos, ej. "contacto.instagram"):
+     <span data-config="clave">valor de respaldo</span>  → pone el texto
+     <a data-href="clave" href="...">                    → arma el link según
+        el último tramo de la clave (email, instagram, youtube, spotify)
+   El HTML conserva los valores escritos como respaldo por si el JS no carga.
    ============================================ */
 const CONFIG = {
   alias: 'noctilunio.musica',
 
-  // Usuario de Instagram, sin @ ni URL.
+  // Redes y contacto de la banda. Solo el dato, sin URL ni @.
+  contacto: {
+    email:     'noctilunio@gmail.com',
+    instagram: 'noctilunio',
+    youtube:   'noctilunio',              // handle del canal (youtube.com/@...)
+    spotify:   '2kfqK05z2RnKfhaBf6PcAP',  // ID de artista
+  },
+
   manager: {
     instagram: 'agencia.emme',
   },
@@ -33,16 +42,24 @@ const formatoPrecio = n => `$${n.toLocaleString('es-AR')}`;
 const leerConfig = clave =>
   clave.split('.').reduce((obj, parte) => (obj == null ? undefined : obj[parte]), CONFIG);
 
+// Cómo se arma cada link a partir del dato guardado en CONFIG.
+const ARMAR_LINK = {
+  email:     v => `mailto:${v}`,
+  instagram: v => `https://www.instagram.com/${v}/`,
+  youtube:   v => `https://www.youtube.com/@${v}`,
+  spotify:   v => `https://open.spotify.com/intl-es/artist/${v}`,
+};
+
 function aplicarConfig() {
   document.querySelectorAll('[data-config]').forEach(el => {
     const valor = leerConfig(el.dataset.config);
     if (valor != null) el.textContent = valor;
   });
-  document.querySelectorAll('[data-instagram]').forEach(el => {
-    const usuario = leerConfig(el.dataset.instagram);
-    if (!usuario) return;
-    el.href = `https://www.instagram.com/${usuario}/`;
-    el.textContent = `@${usuario}`;
+  document.querySelectorAll('[data-href]').forEach(el => {
+    const clave = el.dataset.href;
+    const tipo  = clave.split('.').pop();
+    const valor = leerConfig(clave);
+    if (valor != null && ARMAR_LINK[tipo]) el.href = ARMAR_LINK[tipo](valor);
   });
   document.querySelectorAll('[data-precio]').forEach(el => {
     const cat = CONFIG.merch[el.dataset.precio];
@@ -415,7 +432,7 @@ if (formContacto) {
         throw new Error('Error en el envío');
       }
     } catch {
-      alert('Hubo un error al enviar el mensaje. Podés escribirnos directamente a noctilunio@gmail.com');
+      alert(`Hubo un error al enviar el mensaje. Podés escribirnos directamente a ${CONFIG.contacto.email}`);
       btn.disabled    = false;
       btn.textContent = 'ENVIAR MENSAJE';
     }
