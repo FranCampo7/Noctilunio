@@ -75,17 +75,19 @@ const navLinks     = document.querySelectorAll('[data-section]');
 const bgSlideshow  = document.querySelector('.bg-slideshow');
 const mainContainer = document.querySelector('.main-container');
 
+// Muestra una sección. Si no existe (por ejemplo, está pausada dentro de un
+// <template>), va a "inicio" para no dejar la pantalla vacía.
+// Devuelve el id de la sección que quedó visible.
 function irA(seccionId) {
+  if (![...sections].some(s => s.id === seccionId)) seccionId = 'inicio';
+
   // Ocultar todas
   sections.forEach(s => s.classList.remove('active'));
   navLinks.forEach(a => a.classList.remove('active'));
 
   // Mostrar sección target
-  const target = document.getElementById(seccionId);
-  if (target) {
-    target.classList.add('active');
-    mainContainer.scrollTop = 0;
-  }
+  document.getElementById(seccionId).classList.add('active');
+  mainContainer.scrollTop = 0;
 
   // Marcar links activos
   document.querySelectorAll(`[data-section="${seccionId}"]`).forEach(a => a.classList.add('active'));
@@ -95,13 +97,13 @@ function irA(seccionId) {
 
   // Cerrar menú mobile si está abierto
   closeMobileMenu();
+
+  return seccionId;
 }
 
-// Navegación por URL hash al cargar
+// Navegación por URL hash al cargar (irA ya resuelve los hash desconocidos)
 function handleHash() {
-  const hash = window.location.hash.replace('#', '') || 'inicio';
-  const existe = [...sections].some(s => s.id === hash);
-  irA(existe ? hash : 'inicio');
+  irA(window.location.hash.replace('#', '') || 'inicio');
 }
 
 window.addEventListener('hashchange', handleHash);
@@ -111,9 +113,8 @@ document.addEventListener('click', e => {
   const link = e.target.closest('[data-section]');
   if (!link) return;
   e.preventDefault();
-  const sec = link.dataset.section;
-  history.pushState(null, '', `#${sec}`);
-  irA(sec);
+  const destino = irA(link.dataset.section);
+  history.pushState(null, '', `#${destino}`);
 });
 
 /* ============================================
