@@ -479,24 +479,53 @@ const formContacto   = document.getElementById('formContacto');
 const formContactMsg = document.getElementById('formContactMsg');
 
 if (formContacto) {
+  const contactEnvioError = document.getElementById('contact-envio-error');
+
+  // Al corregir un campo marcado, se borra su error.
+  ['input', 'change'].forEach(tipo =>
+    formContacto.addEventListener(tipo, e => {
+      if (e.target.classList.contains('is-invalid')) limpiarError(e.target);
+    })
+  );
+
   formContacto.addEventListener('submit', async e => {
     e.preventDefault();
-    const btn = formContacto.querySelector('.btn-enviar');
+    limpiarErrores(formContacto);
+    const f = formContacto;
+
+    // VALIDACIÓN: se juntan todos los errores y se muestran a la vez
+    const nombre  = f.nombre.value.trim();
+    const email   = f.email.value.trim();
+    const mensaje = f.mensaje.value.trim();
+
+    const errores = [];
+    if (!nombre) errores.push([f.nombre, 'Ingresá tu nombre.']);
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      errores.push([f.email, 'Ingresá un email válido.']);
+    }
+    if (!mensaje) errores.push([f.mensaje, 'Escribí tu mensaje.']);
+
+    if (errores.length) {
+      errores.forEach(([campo, texto]) => mostrarError(campo, texto));
+      errores[0][0].focus();
+      return;
+    }
+
+    const btn = f.querySelector('.btn-enviar');
     btn.disabled    = true;
     btn.textContent = 'ENVIANDO...';
 
     // Web3Forms muestra cada campo en el mail con su nombre tal cual,
     // por eso van con mayúscula. "email" queda en minúscula: Web3Forms
     // lo usa como reply-to (al tocar "Responder" le contestás al visitante).
-    const f = formContacto;
     const datos = {
       access_key: CONFIG.web3forms.clave,
       subject:    'Nuevo mensaje desde noctilunio.musica.ar',
       from_name:  'Sitio Noctilunio',
-      Nombre:     f.nombre.value.trim(),
-      email:      f.email.value.trim(),
+      Nombre:     nombre,
+      email:      email,
       Asunto:     f.asunto.value.trim() || 'Sin asunto',
-      Mensaje:    f.mensaje.value.trim(),
+      Mensaje:    mensaje,
     };
 
     try {
@@ -513,8 +542,13 @@ if (formContacto) {
       } else {
         throw new Error('Error en el envío');
       }
-    } catch {
-      alert(`Hubo un error al enviar el mensaje. Podés escribirnos directamente a ${CONFIG.contacto.email}`);
+    } catch (err) {
+      console.error('Error al enviar el contacto:', err);
+      contactEnvioError.textContent =
+        `Hubo un error al enviar el mensaje. Intentá de nuevo o escribinos directamente a ${CONFIG.contacto.email}.`;
+      contactEnvioError.hidden = false;
+    } finally {
+      // Siempre se restaura, salga bien o mal (mismo arreglo que el merch).
       btn.disabled    = false;
       btn.textContent = 'ENVIAR MENSAJE';
     }

@@ -857,11 +857,13 @@
             <div class="form-row">
               <div class="form-group">
                 <label class="form-label" for="contact-nombre">Nombre</label>
-                <input class="form-input" id="contact-nombre" name="nombre" type="text" placeholder="Tu nombre" required>
+                <input class="form-input" id="contact-nombre" name="nombre" type="text" placeholder="Tu nombre" required aria-describedby="contact-nombre-error">
+                <p class="form-error" id="contact-nombre-error" hidden></p>
               </div>
               <div class="form-group">
                 <label class="form-label" for="contact-email">Email</label>
-                <input class="form-input" id="contact-email" name="email" type="email" placeholder="tu@email.com" required>
+                <input class="form-input" id="contact-email" name="email" type="email" placeholder="tu@email.com" required aria-describedby="contact-email-error">
+                <p class="form-error" id="contact-email-error" hidden></p>
               </div>
             </div>
 
@@ -872,9 +874,11 @@
 
             <div class="form-group">
               <label class="form-label" for="contact-mensaje">Mensaje</label>
-              <textarea class="form-textarea" id="contact-mensaje" name="mensaje" placeholder="Escribí tu mensaje..." rows="5" required></textarea>
+              <textarea class="form-textarea" id="contact-mensaje" name="mensaje" placeholder="Escribí tu mensaje..." rows="5" required aria-describedby="contact-mensaje-error"></textarea>
+              <p class="form-error" id="contact-mensaje-error" hidden></p>
             </div>
 
+            <p class="form-error form-error--envio" id="contact-envio-error" role="alert" hidden></p>
             <button class="btn-enviar" type="submit">ENVIAR MENSAJE</button>
 
           </form>
@@ -945,7 +949,7 @@
   </div>
 
   <!-- JS Principal -->
-  <script src="js/main.js?v=20261214d"></script>
+  <script src="js/main.js?v=20261214e"></script>
 
 </body>
 </html>
