@@ -350,6 +350,9 @@ formMerch.addEventListener('submit', async e => {
     merchEnvioError.textContent =
       `Hubo un error al enviar el pedido. Intentá de nuevo o escribinos por Instagram (@${CONFIG.contacto.instagram}).`;
     merchEnvioError.hidden = false;
+  } finally {
+    // Siempre se restaura: si salió bien, el form queda oculto y el botón
+    // listo para el próximo pedido; si falló, para reintentar.
     btn.disabled    = false;
     btn.textContent = 'CONFIRMAR PEDIDO';
   }
