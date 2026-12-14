@@ -18,6 +18,7 @@
   --color-border:      rgba(201, 150, 227, 0.3);
   --color-overlay:     rgba(10, 5, 20, 0.97);
   --color-wa:          #25D366;
+  --color-error:       #f28b9b;   /* rosa suave: se distingue del violeta sin romper la paleta */
 
   --font-display: 'Oswald', sans-serif;
   --font-body:    'Montserrat', sans-serif;
@@ -1050,6 +1051,27 @@ a { text-decoration: none; color: inherit; }
   margin-bottom: 16px;
 }
 
+/* Errores de formulario (texto bajo el campo o arriba del botón) */
+.form-error {
+  margin: 6px 0 0;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--color-error);
+}
+.form-error--envio {
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border: 1px solid var(--color-error);
+  border-radius: var(--radius-sm);
+  background: rgba(242, 139, 155, 0.08);
+  text-align: center;
+}
+.form-input.is-invalid,
+.form-select.is-invalid,
+.form-textarea.is-invalid {
+  border-color: var(--color-error);
+}
+
 .form-label {
   display: block;
   font-family: var(--font-display);
@@ -1077,6 +1099,9 @@ a { text-decoration: none; color: inherit; }
 .form-input:focus,
 .form-select:focus,
 .form-textarea:focus { border-color: var(--color-accent); }
+.form-input.is-invalid:focus,
+.form-select.is-invalid:focus,
+.form-textarea.is-invalid:focus { border-color: var(--color-error); }
 
 .form-select { cursor: pointer; }
 

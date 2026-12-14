@@ -26,7 +26,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600&family=Oswald:wght@400;500;700&display=swap" rel="stylesheet">
 
   <!-- CSS principal -->
-  <link rel="stylesheet" href="css/main.css?v=20261214">
+  <link rel="stylesheet" href="css/main.css?v=20261214b">
 
   <!-- EmailJS (para el formulario de merch) -->
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
@@ -86,22 +86,25 @@
         <div class="form-row">
           <div class="form-group">
             <label class="form-label" for="merch-nombre">Nombre completo *</label>
-            <input class="form-input" id="merch-nombre" name="nombre" type="text" placeholder="Tu nombre" required>
+            <input class="form-input" id="merch-nombre" name="nombre" type="text" placeholder="Tu nombre" required aria-describedby="merch-nombre-error">
+            <p class="form-error" id="merch-nombre-error" hidden></p>
           </div>
           <div class="form-group">
             <label class="form-label" for="merch-tel">Teléfono / WhatsApp *</label>
-            <input class="form-input" id="merch-tel" name="tel" type="tel" placeholder="+54 9..." required>
+            <input class="form-input" id="merch-tel" name="tel" type="tel" placeholder="+54 9..." required aria-describedby="merch-tel-error">
+            <p class="form-error" id="merch-tel-error" hidden></p>
           </div>
         </div>
 
         <div class="form-group">
           <label class="form-label" for="merch-email">Email *</label>
-          <input class="form-input" id="merch-email" name="email" type="email" placeholder="tu@email.com" required>
+          <input class="form-input" id="merch-email" name="email" type="email" placeholder="tu@email.com" required aria-describedby="merch-email-error">
+          <p class="form-error" id="merch-email-error" hidden></p>
         </div>
 
         <div class="form-group">
           <label class="form-label" for="merch-talle">Talle (si aplica)</label>
-          <select class="form-select" id="merch-talle" name="talle">
+          <select class="form-select" id="merch-talle" name="talle" aria-describedby="merch-talle-error">
             <option value="—">No aplica / Talle único</option>
             <option value="XS">XS</option>
             <option value="S">S</option>
@@ -110,6 +113,7 @@
             <option value="XL">XL</option>
             <option value="XXL">XXL</option>
           </select>
+          <p class="form-error" id="merch-talle-error" hidden></p>
         </div>
 
         <div class="form-group">
@@ -126,6 +130,8 @@
         <p style="font-size:0.75rem; color:var(--color-text-muted); margin-bottom:16px; line-height:1.6;">
           Una vez confirmado el pago, nos comunicaremos con vos para coordinar la entrega o el envío.
         </p>
+
+        <p class="form-error form-error--envio" id="merch-envio-error" role="alert" hidden></p>
 
         <button class="btn-enviar" type="submit">CONFIRMAR PEDIDO</button>
       </form>
@@ -944,7 +950,7 @@
   </div>
 
   <!-- JS Principal -->
-  <script src="js/main.js?v=20261214"></script>
+  <script src="js/main.js?v=20261214b"></script>
 
 </body>
 </html>

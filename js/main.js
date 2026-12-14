@@ -219,8 +219,30 @@ const modalMerchPrice = document.getElementById('modalMerchPrice');
 const modalMerchAviso = document.getElementById('modalMerchAviso');
 const formMerch       = document.getElementById('formMerch');
 const formSuccessMsg  = document.getElementById('formSuccessMsg');
+const merchEnvioError = document.getElementById('merch-envio-error');
 
 let productoActual = {};
+
+/* Errores dentro del formulario (reutilizable en cualquier form).
+   Cada campo tiene debajo un <p class="form-error" id="<id-del-campo>-error" hidden>. */
+function mostrarError(campo, mensaje) {
+  const caja = document.getElementById(`${campo.id}-error`);
+  campo.classList.add('is-invalid');
+  campo.setAttribute('aria-invalid', 'true');
+  if (caja) { caja.textContent = mensaje; caja.hidden = false; }
+}
+
+function limpiarError(campo) {
+  const caja = document.getElementById(`${campo.id}-error`);
+  campo.classList.remove('is-invalid');
+  campo.removeAttribute('aria-invalid');
+  if (caja) { caja.textContent = ''; caja.hidden = true; }
+}
+
+function limpiarErrores(form) {
+  form.querySelectorAll('.is-invalid').forEach(limpiarError);
+  form.querySelectorAll('.form-error').forEach(caja => { caja.textContent = ''; caja.hidden = true; });
+}
 
 function abrirPedido(nombre, categoria) {
   const cat = CONFIG.merch[categoria];
@@ -235,6 +257,7 @@ function abrirPedido(nombre, categoria) {
   modalMerchAviso.textContent = cat.aviso || '';
   modalMerchAviso.hidden = !cat.aviso;
   formMerch.reset();
+  limpiarErrores(formMerch);
   formMerch.style.display = 'block';
   formSuccessMsg.style.display = 'none';
   modalMerch.classList.add('open');
@@ -264,30 +287,37 @@ window.abrirPedido         = abrirPedido;
 window.cerrarModalMerch    = cerrarModalMerch;
 window.abrirCategoriaMerch = abrirCategoriaMerch;
 
+// Al corregir un campo marcado, se borra su error.
+['input', 'change'].forEach(tipo =>
+  formMerch.addEventListener(tipo, e => {
+    if (e.target.classList.contains('is-invalid')) limpiarError(e.target);
+  })
+);
+
 // Submit del formulario de merch — EmailJS
 formMerch.addEventListener('submit', async e => {
   e.preventDefault();
+  limpiarErrores(formMerch);
 
-  // VALIDACIÓN
+  // VALIDACIÓN: se juntan todos los errores y se muestran a la vez
   const nombre = formMerch.nombre.value.trim();
   const email  = formMerch.email.value.trim();
   const tel    = formMerch.tel.value.trim();
   const talle  = formMerch.talle.value;
 
-  if (!nombre) {
-    alert('Por favor ingresá tu nombre completo.');
-    return;
-  }
-  if (!tel) {
-    alert('Por favor ingresá tu teléfono o WhatsApp.');
-    return;
-  }
+  const errores = [];
+  if (!nombre) errores.push([formMerch.nombre, 'Ingresá tu nombre completo.']);
+  if (!tel)    errores.push([formMerch.tel, 'Ingresá tu teléfono o WhatsApp.']);
   if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    alert('Por favor ingresá un email válido.');
-    return;
+    errores.push([formMerch.email, 'Ingresá un email válido.']);
   }
   if (productoActual.requiereTalle && talle === '—') {
-    alert('Por favor seleccioná un talle.');
+    errores.push([formMerch.talle, 'Elegí un talle.']);
+  }
+
+  if (errores.length) {
+    errores.forEach(([campo, mensaje]) => mostrarError(campo, mensaje));
+    errores[0][0].focus();
     return;
   }
 
@@ -317,7 +347,9 @@ formMerch.addEventListener('submit', async e => {
 
   } catch (err) {
     console.error('Error al enviar:', err);
-    alert('Hubo un error al enviar el pedido. Por favor, intentá de nuevo o contactanos por Instagram.');
+    merchEnvioError.textContent =
+      `Hubo un error al enviar el pedido. Intentá de nuevo o escribinos por Instagram (@${CONFIG.contacto.instagram}).`;
+    merchEnvioError.hidden = false;
     btn.disabled    = false;
     btn.textContent = 'CONFIRMAR PEDIDO';
   }
