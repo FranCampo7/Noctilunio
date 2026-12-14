@@ -22,6 +22,12 @@ const CONFIG = {
     spotify:   '2kfqK05z2RnKfhaBf6PcAP',  // ID de artista
   },
 
+  // Formulario de Contacto → Web3Forms (los mensajes llegan a noctilunio@gmail.com).
+  // La clave NO es secreta: Web3Forms la diseñó para ir visible en el HTML.
+  web3forms: {
+    clave: '0732615f-966e-4869-afd6-f3abadd6a43d',
+  },
+
   manager: {
     instagram: 'agencia.emme',
   },
@@ -467,7 +473,7 @@ document.addEventListener('keydown', e => {
 document.getElementById('fanzineViewer')?.addEventListener('contextmenu', e => e.preventDefault());
 
 /* ============================================
-   FORMULARIO DE CONTACTO (Formspree)
+   FORMULARIO DE CONTACTO (Web3Forms)
    ============================================ */
 const formContacto   = document.getElementById('formContacto');
 const formContactMsg = document.getElementById('formContactMsg');
@@ -479,16 +485,29 @@ if (formContacto) {
     btn.disabled    = true;
     btn.textContent = 'ENVIANDO...';
 
-    const data = new FormData(formContacto);
+    // Web3Forms muestra cada campo en el mail con su nombre tal cual,
+    // por eso van con mayúscula. "email" queda en minúscula: Web3Forms
+    // lo usa como reply-to (al tocar "Responder" le contestás al visitante).
+    const f = formContacto;
+    const datos = {
+      access_key: CONFIG.web3forms.clave,
+      subject:    'Nuevo mensaje desde noctilunio.musica.ar',
+      from_name:  'Sitio Noctilunio',
+      Nombre:     f.nombre.value.trim(),
+      email:      f.email.value.trim(),
+      Asunto:     f.asunto.value.trim() || 'Sin asunto',
+      Mensaje:    f.mensaje.value.trim(),
+    };
 
     try {
       const resp = await fetch(formContacto.action, {
         method:  'POST',
-        body:    data,
-        headers: { 'Accept': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body:    JSON.stringify(datos),
       });
+      const json = await resp.json().catch(() => ({}));
 
-      if (resp.ok) {
+      if (resp.ok && json.success) {
         formContacto.style.display  = 'none';
         formContactMsg.style.display = 'block';
       } else {

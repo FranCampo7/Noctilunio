@@ -851,13 +851,8 @@
         <div class="contact-form">
           <p class="contact-form-title">Mandanos un mensaje</p>
 
-          <!--
-            IMPORTANTE: Reemplazá la URL de action con tu endpoint de Formspree.
-            1. Creá una cuenta gratis en formspree.io
-            2. Creá un nuevo formulario
-            3. Copiá el action URL que te dan (ej: https://formspree.io/f/xpwzabcd)
-          -->
-          <form id="formContacto" action="https://formspree.io/f/TU_FORM_ID" method="POST" novalidate>
+          <!-- Envío con Web3Forms: la clave está en CONFIG.web3forms (js/main.js). -->
+          <form id="formContacto" action="https://api.web3forms.com/submit" method="POST" novalidate>
 
             <div class="form-row">
               <div class="form-group">
@@ -950,7 +945,7 @@
   </div>
 
   <!-- JS Principal -->
-  <script src="js/main.js?v=20261214c"></script>
+  <script src="js/main.js?v=20261214d"></script>
 
 </body>
 </html>
