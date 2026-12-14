@@ -246,8 +246,23 @@ function cerrarModalMerch() {
   document.body.style.overflow = '';
 }
 
-window.abrirPedido     = abrirPedido;
-window.cerrarModalMerch = cerrarModalMerch;
+// Lleva a Merch con una categoría abierta y a la vista.
+// Uso en el HTML: onclick="abrirCategoriaMerch('fanzine')"
+// (la categoría es el data-categoria del <details>, igual que en CONFIG.merch)
+function abrirCategoriaMerch(categoria) {
+  const destino = irA('merch');
+  history.pushState(null, '', `#${destino}`);
+
+  const detalle = document.querySelector(`.merch-category[data-categoria="${categoria}"]`);
+  if (!detalle) return;
+  detalle.open = true;
+  // Esperar un cuadro para que el scroll a 0 de irA() no pise este.
+  requestAnimationFrame(() => detalle.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+}
+
+window.abrirPedido         = abrirPedido;
+window.cerrarModalMerch    = cerrarModalMerch;
+window.abrirCategoriaMerch = abrirCategoriaMerch;
 
 // Submit del formulario de merch — EmailJS
 formMerch.addEventListener('submit', async e => {

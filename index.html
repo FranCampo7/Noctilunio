@@ -26,7 +26,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600&family=Oswald:wght@400;500;700&display=swap" rel="stylesheet">
 
   <!-- CSS principal -->
-  <link rel="stylesheet" href="css/main.css?v=20261211f">
+  <link rel="stylesheet" href="css/main.css?v=20261214">
 
   <!-- EmailJS (para el formulario de merch) -->
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
@@ -586,7 +586,7 @@
       </div>
 
       <div style="text-align:center; margin-top:32px;">
-        <button class="btn-album" onclick="irA('merch')">COMPRÁ EL FANZINE FÍSICO</button>
+        <button class="btn-album" onclick="abrirCategoriaMerch('fanzine')">COMPRÁ EL FANZINE FÍSICO</button>
       </div>
     </section>
 
@@ -601,7 +601,7 @@
       </p>
 
       <!-- REMERAS -->
-      <details class="merch-category">
+      <details class="merch-category" data-categoria="remera">
         <summary>👕 REMERAS</summary>
         <div class="merch-grid">
 
@@ -681,7 +681,7 @@
       </details>
 
       <!-- TOTEBAGS -->
-      <details class="merch-category">
+      <details class="merch-category" data-categoria="totebag">
         <summary>👜 TOTEBAGS</summary>
         <p class="merch-aviso" data-aviso="totebag">Preventa · Demora estimada: 10 días</p>
         <div class="merch-grid">
@@ -735,7 +735,7 @@
       </details>
 
       <!-- FANZINE Y CUADERNOS -->
-      <details class="merch-category">
+      <details class="merch-category" data-categoria="fanzine">
         <summary>📓 FANZINE</summary>
         <div class="merch-grid">
 
@@ -752,7 +752,7 @@
       </details>
 
       <!-- STICKERS -->
-      <details class="merch-category">
+      <details class="merch-category" data-categoria="stickers">
         <summary>✨ STICKERS</summary>
         <div class="merch-grid">
           <template>  
@@ -944,7 +944,7 @@
   </div>
 
   <!-- JS Principal -->
-  <script src="js/main.js?v=20261211f"></script>
+  <script src="js/main.js?v=20261214"></script>
 
 </body>
 </html>

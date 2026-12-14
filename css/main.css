@@ -894,6 +894,11 @@ a { text-decoration: none; color: inherit; }
   border-color: var(--color-border);
 }
 
+/* Al llegar por scroll (abrirCategoriaMerch), que no quede tapada por el menú fijo */
+.merch-category {
+  scroll-margin-top: calc(var(--nav-height) + 16px);
+}
+
 .merch-category summary {
   padding: 20px 24px;
   font-family: var(--font-display);
