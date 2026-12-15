@@ -343,8 +343,8 @@ formMerch.addEventListener('submit', async e => {
 
   try {
     await emailjs.send(
-      'service_ix7jebq',
-      'template_2g50y4b',
+      'service_7sylr4u',   // EmailJS: Gmail que envía (el del usuario)
+      'template_rnyji2l',  // plantilla "Nuevo pedido" → noctilunio@gmail.com (copia en plantillas-email/)
       { ...datos, alias: CONFIG.alias }
     );
 
