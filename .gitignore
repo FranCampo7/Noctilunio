@@ -23,6 +23,19 @@ desktop.ini
 *.AVI
 *.mkv
 
+# ─── AUDIO: el disco nunca entra al repo (es público) ───
+# Solo se permite el mp3 del reproductor. Si se suma otro audio al sitio,
+# agregarle su excepción con "!nombre.mp3" o no se sube (y da 404).
+*.mp3
+*.flac
+*.m4a
+*.aac
+!vamos-a-jugar-128.mp3
+
+# ─── MATERIAL LOCAL (queda en la PC, no va al repo) ───
+Noctilunio-audio/
+cambios noctiluniop/
+
 # ─── IMÁGENES RAW / EDITABLES ───────────────────
 *.psd
 *.ai
