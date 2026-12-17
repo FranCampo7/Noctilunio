@@ -674,21 +674,33 @@ function cargarScript(src) {
   });
 }
 
+// Cada página es un PDF aparte. Se guarda lo ya pedido, así se puede ir
+// adelantando la página siguiente y volver atrás sin descargar de nuevo.
+const paginasFanzine = new Map();
+
+function pedirPaginaFanzine(n) {
+  if (!paginasFanzine.has(n)) {
+    // isEvalSupported: false → evita que un PDF alterado ejecute código (CVE-2024-4367)
+    const pdf = pdfjsLib.getDocument({ url: `fanzine/${n}.pdf`, isEvalSupported: false }).promise;
+    pdf.catch(() => paginasFanzine.delete(n));  // si falló, la próxima vez se reintenta
+    paginasFanzine.set(n, pdf);
+  }
+  return paginasFanzine.get(n);
+}
+
 async function cargarPaginaFanzine(n) {
   if (fanzineRendering) return;
   fanzineRendering = true;
   fanzinePagina = n;
 
+  fanzineLoading.querySelector('span').textContent = 'Cargando página...';
   fanzineLoading.classList.remove('hidden');
   fanzinePageNum.textContent = `Pág. ${n} / ${FANZINE_TOTAL}`;
   btnPagePrev.disabled = (n <= 1);
   btnPageNext.disabled = (n >= FANZINE_TOTAL);
 
   try {
-    // Cada página del fanzine es un PDF separado
-    // isEvalSupported: false → evita que un PDF alterado ejecute código (CVE-2024-4367)
-    const loadingTask = pdfjsLib.getDocument({ url: `fanzine/${n}.pdf`, isEvalSupported: false });
-    fanzinePdfDoc = await loadingTask.promise;
+    fanzinePdfDoc = await pedirPaginaFanzine(n);
 
     const page = await fanzinePdfDoc.getPage(1);
     const ctx  = fanzineCanvas.getContext('2d');
@@ -705,6 +717,7 @@ async function cargarPaginaFanzine(n) {
     await page.render({ canvasContext: ctx, viewport }).promise;
 
     fanzineLoading.classList.add('hidden');
+    if (n < FANZINE_TOTAL) pedirPaginaFanzine(n + 1);
   } catch (err) {
     console.error('Error al cargar PDF:', err);
     fanzineLoading.querySelector('span').textContent = 'Error al cargar la página.';
