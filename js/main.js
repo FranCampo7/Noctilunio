@@ -149,6 +149,42 @@ hamburger.addEventListener('click', () => {
 });
 
 /* ============================================
+   VENTANAS (galería, visor y pedido)
+   Cada ventana abierta suma un paso al historial: así el botón "atrás" del
+   celular y la tecla Escape cierran la de más arriba en vez de cambiar de sección.
+   ============================================ */
+const ventanas = [];  // abiertas, de abajo hacia arriba
+
+function abrirVentana(el) {
+  if (ventanas.includes(el)) return;
+  el.classList.add('open');
+  ventanas.push(el);
+  document.body.style.overflow = 'hidden';
+  history.pushState({ ventanas: ventanas.length }, '');
+}
+
+function quitarVentana() {
+  ventanas.pop().classList.remove('open');
+  if (!ventanas.length) document.body.style.overflow = '';
+}
+
+function cerrarVentana(el) {
+  if (ventanas[ventanas.length - 1] !== el) return;
+  quitarVentana();
+  // Deshace el paso del historial que sumó al abrirse.
+  if ((history.state?.ventanas || 0) > ventanas.length) history.back();
+}
+
+window.addEventListener('popstate', () => {
+  const quedan = history.state?.ventanas || 0;
+  while (ventanas.length > quedan) quitarVentana();
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && ventanas.length) cerrarVentana(ventanas[ventanas.length - 1]);
+});
+
+/* ============================================
    GALERÍA DE FOTOS
    ============================================ */
 let fotosActuales = [];
@@ -177,23 +213,21 @@ function abrirGaleria(titulo, carpeta, cantidad) {
     gridFotos.appendChild(img);
   }
 
-  modalGaleria.classList.add('open');
-  document.body.style.overflow = 'hidden';
+  abrirVentana(modalGaleria);
 }
 
 function cerrarGaleria() {
-  modalGaleria.classList.remove('open');
-  document.body.style.overflow = '';
+  cerrarVentana(modalGaleria);
 }
 
 function abrirVisor(indice) {
   indiceActual = indice;
   imgEnVisor.src = fotosActuales[indiceActual];
-  visorGrande.classList.add('open');
+  abrirVentana(visorGrande);
 }
 
 function cerrarVisor() {
-  visorGrande.classList.remove('open');
+  cerrarVentana(visorGrande);
 }
 
 function cambiarFoto(dir) {
@@ -201,10 +235,9 @@ function cambiarFoto(dir) {
   imgEnVisor.src = fotosActuales[indiceActual];
 }
 
-// Teclado para el visor
+// Flechas del teclado en el visor (Escape lo maneja VENTANAS)
 document.addEventListener('keydown', e => {
   if (!visorGrande.classList.contains('open')) return;
-  if (e.key === 'Escape')      cerrarVisor();
   if (e.key === 'ArrowRight')  cambiarFoto(1);
   if (e.key === 'ArrowLeft')   cambiarFoto(-1);
 });
@@ -266,13 +299,11 @@ function abrirPedido(nombre, categoria) {
   limpiarErrores(formMerch);
   formMerch.style.display = 'block';
   formSuccessMsg.style.display = 'none';
-  modalMerch.classList.add('open');
-  document.body.style.overflow = 'hidden';
+  abrirVentana(modalMerch);
 }
 
 function cerrarModalMerch() {
-  modalMerch.classList.remove('open');
-  document.body.style.overflow = '';
+  cerrarVentana(modalMerch);
 }
 
 // Lleva a Merch con una categoría abierta y a la vista.
@@ -327,6 +358,10 @@ formMerch.addEventListener('submit', async e => {
     return;
   }
 
+  // Si mientras se envía se abre otro producto, el resultado de este
+  // pedido no tiene que aparecer en la ventana del otro.
+  const pedidoEnviado = productoActual;
+
   const btn = formMerch.querySelector('.btn-enviar');
   btn.disabled    = true;
   btn.textContent = 'ENVIANDO...';
@@ -348,11 +383,13 @@ formMerch.addEventListener('submit', async e => {
       { ...datos, alias: CONFIG.alias }
     );
 
+    if (productoActual !== pedidoEnviado) return;
     formMerch.style.display      = 'none';
     formSuccessMsg.style.display = 'block';
 
   } catch (err) {
     console.error('Error al enviar:', err);
+    if (productoActual !== pedidoEnviado) return;
     merchEnvioError.textContent =
       `Hubo un error al enviar el pedido. Intentá de nuevo o escribinos por Instagram (@${CONFIG.contacto.instagram}).`;
     merchEnvioError.hidden = false;
@@ -464,6 +501,8 @@ btnPageNext?.addEventListener('click', () => {
 // Teclado en el fanzine
 document.addEventListener('keydown', e => {
   if (fanzineReader?.style.display === 'none') return;
+  // Solo con el fanzine a la vista (no al escribir en otra sección)
+  if (!document.getElementById('fanzine').classList.contains('active')) return;
   if (e.key === 'ArrowRight' && fanzinePagina < FANZINE_TOTAL) cargarPaginaFanzine(fanzinePagina + 1);
   if (e.key === 'ArrowLeft'  && fanzinePagina > 1)             cargarPaginaFanzine(fanzinePagina - 1);
   if (e.key === 'Escape') cerrarFanzine();

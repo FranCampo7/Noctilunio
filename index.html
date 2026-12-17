@@ -160,7 +160,7 @@
       <!-- <li><a data-section="shows">SHOWS</a></li> -->
       <li><a data-section="fotos">FOTOS</a></li>
       <li><a data-section="videos">VIDEOS</a></li>
-      <li><a data-section="prensa">PRENSA</a></li>
+      <!-- <li><a data-section="prensa">PRENSA</a></li> -->
       <li><a data-section="fanzine">FANZINE</a></li>
       <li><a data-section="merch">MERCH</a></li>
       <li><a data-section="contacto">CONTACTO</a></li>
@@ -179,7 +179,7 @@
     <!-- <li><a data-section="shows">SHOWS</a></li> -->
     <li><a data-section="fotos">FOTOS</a></li>
     <li><a data-section="videos">VIDEOS</a></li>
-    <li><a data-section="prensa">PRENSA</a></li>
+    <!-- <li><a data-section="prensa">PRENSA</a></li> -->
     <li><a data-section="fanzine">FANZINE</a></li>
     <li><a data-section="merch">MERCH</a></li>
     <li><a data-section="contacto">CONTACTO</a></li>
@@ -399,7 +399,7 @@
           <div class="gallery-card-body">
             <h3 class="gallery-card-title">Aparece Vol. II</h3>
             <p class="gallery-card-credit">Fotos por Genaro Zanetti</p>
-            <button class="btn-album" onclick="abrirGaleria('APARECE VOL. II', 'fotos-shows/aparece/', 83)">VER ÁLBUM</button>
+            <button class="btn-album" onclick="abrirGaleria('APARECE VOL. II', 'fotos-shows/aparece/', 82)">VER ÁLBUM</button>
           </div>
         </div>
 
@@ -426,7 +426,7 @@
           <div class="gallery-card-body">
             <h3 class="gallery-card-title">Casi Cultural</h3>
             <p class="gallery-card-credit">Fotos por Vero Gleiser</p>
-            <button class="btn-album" onclick="abrirGaleria('CASI CULTURAL', 'fotos-shows/casi-cultural/', 21)">VER ÁLBUM</button>
+            <button class="btn-album" onclick="abrirGaleria('CASI CULTURAL', 'fotos-shows/casi-cultural/', 22)">VER ÁLBUM</button>
           </div>
         </div>
 
@@ -506,7 +506,10 @@
     </template>
     </section>
 
-    <!-- ========== PRENSA ========== -->
+    <!-- ========== PRENSA ==========
+         Pausada hasta tener notas reales. Para volver a mostrarla: sacar el <template>
+         y descomentar PRENSA en los dos menús. -->
+    <template id="prensa-pausada">
     <section id="prensa" class="page-section">
       <h2 class="section-title">PRENSA</h2>
       <p class="section-subtitle">Noctilunio en los medios</p>
@@ -548,6 +551,7 @@
 
       </div>
     </section>
+    </template>
 
     <!-- ========== FANZINE ========== -->
     <section id="fanzine" class="page-section">
@@ -760,11 +764,11 @@
         </div>
       </details>
 
-      <!-- STICKERS -->
+      <!-- STICKERS: pausados hasta tener la foto. Para volver a mostrarlos, sacar el <template>. -->
+      <template id="stickers-pausado">
       <details class="merch-category" data-categoria="stickers">
         <summary>✨ STICKERS</summary>
         <div class="merch-grid">
-          <template>  
           <div class="product-card">
             <img src="stickers.PNG" alt="Pack Stickers" loading="lazy">
             <div class="product-info">
@@ -773,10 +777,9 @@
               <button class="btn-pedir" onclick="abrirPedido('Pack Stickers', 'stickers')">PEDIR</button>
             </div>
           </div>
-          </template>
-
         </div>
       </details>
+      </template>
 
     </section>
 
@@ -952,7 +955,7 @@
   </div>
 
   <!-- JS Principal -->
-  <script src="js/main.js?v=20261214f"></script>
+  <script src="js/main.js?v=20261217"></script>
 
 </body>
 </html>
