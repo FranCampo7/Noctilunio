@@ -28,8 +28,11 @@
   <!-- CSS principal -->
   <link rel="stylesheet" href="css/main.css?v=20261214c">
 
-  <!-- EmailJS (para el formulario de merch) -->
-  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <!-- EmailJS (para el formulario de merch). Versión fija + huella (integrity): si se
+       actualiza, cambiar las dos juntas o el navegador bloquea el script. -->
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4.4.1/dist/email.min.js"
+    integrity="sha384-SALc35EccAf6RzGw4iNsyj7kTPr33K7RoGzYu+7heZhT8s0GZouafRiCg1qy44AS"
+    crossorigin="anonymous"></script>
   <script>
     // Public Key de EmailJS (no es secreta: está hecha para ir en el HTML)
     emailjs.init('L1QYGo6OT4hGHy4RE');
