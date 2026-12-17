@@ -9,6 +9,17 @@
 #
 # 30 días (2592000 s), sin "immutable": si algo se escapa, se corrige solo.
 
+# Seguridad, para todo el sitio:
+# - nosniff: el navegador respeta el tipo de archivo declarado.
+# - Referrer-Policy: a otros sitios se les pasa solo el dominio.
+# - X-Frame-Options: nadie más puede mostrar el sitio dentro de un iframe.
+# - Permissions-Policy: cámara, micrófono y ubicación bloqueados.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: SAMEORIGIN
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
 /css/*
   Cache-Control: public, max-age=2592000
 
