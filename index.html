@@ -26,7 +26,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600&family=Oswald:wght@400;500;700&display=swap" rel="stylesheet">
 
   <!-- CSS principal -->
-  <link rel="stylesheet" href="css/main.css?v=20261214c">
+  <link rel="stylesheet" href="css/main.css?v=20261217b">
 
   <!-- EmailJS (para el formulario de merch). Versión fija + huella (integrity): si se
        actualiza, cambiar las dos juntas o el navegador bloquea el script. -->
@@ -106,20 +106,6 @@
         </div>
 
         <div class="form-group">
-          <label class="form-label" for="merch-talle">Talle (si aplica)</label>
-          <select class="form-select" id="merch-talle" name="talle" aria-describedby="merch-talle-error">
-            <option value="—">No aplica / Talle único</option>
-            <option value="XS">XS</option>
-            <option value="S">S</option>
-            <option value="M">M</option>
-            <option value="L">L</option>
-            <option value="XL">XL</option>
-            <option value="XXL">XXL</option>
-          </select>
-          <p class="form-error" id="merch-talle-error" hidden></p>
-        </div>
-
-        <div class="form-group">
           <label class="form-label" for="merch-notas">Notas adicionales</label>
           <textarea class="form-textarea" id="merch-notas" name="notas" placeholder="Color, combinaciones, consultas..."></textarea>
         </div>
@@ -127,7 +113,7 @@
         <div class="alias-box">
           <p class="alias-label">Pago por transferencia / ALIAS</p>
           <p class="alias-value" data-config="alias">noctilunio.musica</p>
-          <p class="alias-monto">Monto a transferir: <strong id="modalMerchPrice"></strong></p>
+          <p class="alias-monto">Total a transferir: <strong id="modalMerchPrice"></strong></p>
         </div>
 
         <p style="font-size:0.75rem; color:var(--color-text-muted); margin-bottom:16px; line-height:1.6;">
@@ -148,6 +134,44 @@
   </div>
 
   <!-- ==========================================
+       CARRITO — PANEL LATERAL
+       ========================================== -->
+  <div id="panelCarrito" class="panel-carrito" role="dialog" aria-modal="true" aria-labelledby="carritoTitulo">
+    <div class="panel-carrito-inner">
+      <div class="panel-carrito-header">
+        <h2 class="modal-merch-title" id="carritoTitulo">TU CARRITO</h2>
+        <button class="cerrar-modal-merch" id="btnCerrarCarrito" aria-label="Cerrar carrito">&times;</button>
+      </div>
+
+      <p class="carrito-vacio" id="carritoVacio">Todavía no agregaste nada.</p>
+      <ul class="carrito-lista" id="carritoLista"></ul>
+
+      <div class="panel-carrito-pie" id="carritoPie" hidden>
+        <p class="carrito-total">Total <strong id="carritoTotal"></strong></p>
+        <button class="btn-enviar" id="btnContinuar">CONTINUAR</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Molde de cada renglón del carrito (lo completa pintarCarrito en main.js) -->
+  <template id="moldeItemCarrito">
+    <li class="carrito-item">
+      <img class="carrito-foto" alt="">
+      <div class="carrito-datos">
+        <p class="carrito-nombre"></p>
+        <p class="carrito-detalle"></p>
+        <div class="carrito-cantidad">
+          <button data-accion="restar" aria-label="Quitar uno">−</button>
+          <span class="carrito-unidades"></span>
+          <button data-accion="sumar" aria-label="Agregar uno">+</button>
+          <button class="carrito-quitar" data-accion="quitar">Quitar</button>
+        </div>
+      </div>
+      <p class="carrito-precio"></p>
+    </li>
+  </template>
+
+  <!-- ==========================================
        NAVBAR
        ========================================== -->
   <nav class="navbar">
@@ -165,6 +189,14 @@
       <li><a data-section="merch">MERCH</a></li>
       <li><a data-section="contacto">CONTACTO</a></li>
     </ul>
+
+    <!-- Carrito -->
+    <button class="btn-carrito" id="btnCarrito" aria-label="Ver carrito">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+        <path d="M6 8h12l1 12H5L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>
+      </svg>
+      <span class="carrito-contador" id="carritoContador" hidden>0</span>
+    </button>
 
     <!-- Hamburger -->
     <button class="hamburger" id="hamburger" aria-label="Abrir menú">
@@ -609,7 +641,7 @@
       <p class="section-subtitle">Pago por transferencia · ALIAS: <span data-config="alias">noctilunio.musica</span></p>
 
       <p class="merch-intro">
-        Elegí el producto, completá el formulario y realizá el pago por transferencia al alias <strong data-config="alias">noctilunio.musica</strong>.
+        Agregá lo que quieras al carrito, completá tus datos y realizá el pago por transferencia al alias <strong data-config="alias">noctilunio.musica</strong>.
         Te contactaremos en menos de 24hs para coordinar la entrega.
       </p>
 
@@ -623,7 +655,7 @@
             <div class="product-info">
               <h3 class="product-name">Abrirás tus Párpados</h3>
               <span class="product-price" data-precio="remera">$25.000</span>
-              <button class="btn-pedir" onclick="abrirPedido('Remera — Abrirás tus Párpados', 'remera')">PEDIR</button>
+              <button class="btn-pedir" data-producto="Remera — Abrirás tus Párpados" data-categoria="remera">AGREGAR</button>
             </div>
           </div>
 
@@ -632,7 +664,7 @@
             <div class="product-info">
               <h3 class="product-name">Almas en Pena</h3>
               <span class="product-price" data-precio="remera">$25.000</span>
-              <button class="btn-pedir" onclick="abrirPedido('Remera — Almas en Pena', 'remera')">PEDIR</button>
+              <button class="btn-pedir" data-producto="Remera — Almas en Pena" data-categoria="remera">AGREGAR</button>
             </div>
           </div>
 
@@ -641,7 +673,7 @@
             <div class="product-info">
               <h3 class="product-name">Desfalleciendo</h3>
               <span class="product-price" data-precio="remera">$25.000</span>
-              <button class="btn-pedir" onclick="abrirPedido('Remera — Desfalleciendo', 'remera')">PEDIR</button>
+              <button class="btn-pedir" data-producto="Remera — Desfalleciendo" data-categoria="remera">AGREGAR</button>
             </div>
           </div>
 
@@ -650,7 +682,7 @@
             <div class="product-info">
               <h3 class="product-name">Dónde Estás</h3>
               <span class="product-price" data-precio="remera">$25.000</span>
-              <button class="btn-pedir" onclick="abrirPedido('Remera — Dónde Estás', 'remera')">PEDIR</button>
+              <button class="btn-pedir" data-producto="Remera — Dónde Estás" data-categoria="remera">AGREGAR</button>
             </div>
           </div>
 
@@ -659,7 +691,7 @@
             <div class="product-info">
               <h3 class="product-name">Hacia Dentro</h3>
               <span class="product-price" data-precio="remera">$25.000</span>
-              <button class="btn-pedir" onclick="abrirPedido('Remera — Hacia Dentro', 'remera')">PEDIR</button>
+              <button class="btn-pedir" data-producto="Remera — Hacia Dentro" data-categoria="remera">AGREGAR</button>
             </div>
           </div>
 
@@ -668,7 +700,7 @@
             <div class="product-info">
               <h3 class="product-name">Lágrima</h3>
               <span class="product-price" data-precio="remera">$25.000</span>
-              <button class="btn-pedir" onclick="abrirPedido('Remera — Lágrima', 'remera')">PEDIR</button>
+              <button class="btn-pedir" data-producto="Remera — Lágrima" data-categoria="remera">AGREGAR</button>
             </div>
           </div>
 
@@ -677,7 +709,7 @@
             <div class="product-info">
               <h3 class="product-name">Parque</h3>
               <span class="product-price" data-precio="remera">$25.000</span>
-              <button class="btn-pedir" onclick="abrirPedido('Remera — Parque', 'remera')">PEDIR</button>
+              <button class="btn-pedir" data-producto="Remera — Parque" data-categoria="remera">AGREGAR</button>
             </div>
           </div>
 
@@ -686,7 +718,7 @@
             <div class="product-info">
               <h3 class="product-name">Sombra</h3>
               <span class="product-price" data-precio="remera">$25.000</span>
-              <button class="btn-pedir" onclick="abrirPedido('Remera — Sombra', 'remera')">PEDIR</button>
+              <button class="btn-pedir" data-producto="Remera — Sombra" data-categoria="remera">AGREGAR</button>
             </div>
           </div>
 
@@ -704,7 +736,7 @@
             <div class="product-info">
               <h3 class="product-name">Totebag 1</h3>
               <span class="product-price" data-precio="totebag">$20.000</span>
-              <button class="btn-pedir" onclick="abrirPedido('Totebag 1', 'totebag')">PEDIR</button>
+              <button class="btn-pedir" data-producto="Totebag 1" data-categoria="totebag">AGREGAR</button>
             </div>
           </div>
 
@@ -713,7 +745,7 @@
             <div class="product-info">
               <h3 class="product-name">Totebag 2</h3>
               <span class="product-price" data-precio="totebag">$20.000</span>
-              <button class="btn-pedir" onclick="abrirPedido('Totebag 2', 'totebag')">PEDIR</button>
+              <button class="btn-pedir" data-producto="Totebag 2" data-categoria="totebag">AGREGAR</button>
             </div>
           </div>
 
@@ -722,7 +754,7 @@
             <div class="product-info">
               <h3 class="product-name">Totebag 3</h3>
               <span class="product-price" data-precio="totebag">$20.000</span>
-              <button class="btn-pedir" onclick="abrirPedido('Totebag 3', 'totebag')">PEDIR</button>
+              <button class="btn-pedir" data-producto="Totebag 3" data-categoria="totebag">AGREGAR</button>
             </div>
           </div>
 
@@ -731,7 +763,7 @@
             <div class="product-info">
               <h3 class="product-name">Totebag 4</h3>
               <span class="product-price" data-precio="totebag">$20.000</span>
-              <button class="btn-pedir" onclick="abrirPedido('Totebag 4', 'totebag')">PEDIR</button>
+              <button class="btn-pedir" data-producto="Totebag 4" data-categoria="totebag">AGREGAR</button>
             </div>
           </div>
 
@@ -740,7 +772,7 @@
             <div class="product-info">
               <h3 class="product-name">Totebag 5</h3>
               <span class="product-price" data-precio="totebag">$20.000</span>
-              <button class="btn-pedir" onclick="abrirPedido('Totebag 5', 'totebag')">PEDIR</button>
+              <button class="btn-pedir" data-producto="Totebag 5" data-categoria="totebag">AGREGAR</button>
             </div>
           </div>
 
@@ -757,7 +789,7 @@
             <div class="product-info">
               <h3 class="product-name">Fanzine Vol. 1</h3>
               <span class="product-price" data-precio="fanzine">$7.000</span>
-              <button class="btn-pedir" onclick="abrirPedido('Fanzine Vol. 1', 'fanzine')">PEDIR</button>
+              <button class="btn-pedir" data-producto="Fanzine Vol. 1" data-categoria="fanzine">AGREGAR</button>
             </div>
           </div>
 
@@ -774,7 +806,7 @@
             <div class="product-info">
               <h3 class="product-name">Pack Stickers</h3>
               <span class="product-price" data-precio="stickers">$3.000</span>
-              <button class="btn-pedir" onclick="abrirPedido('Pack Stickers', 'stickers')">PEDIR</button>
+              <button class="btn-pedir" data-producto="Pack Stickers" data-categoria="stickers">AGREGAR</button>
             </div>
           </div>
         </div>
@@ -955,7 +987,7 @@
   </div>
 
   <!-- JS Principal -->
-  <script src="js/main.js?v=20261217"></script>
+  <script src="js/main.js?v=20261217c"></script>
 
 </body>
 </html>

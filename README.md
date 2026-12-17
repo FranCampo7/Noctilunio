@@ -9,7 +9,7 @@ Proyecto freelance. Sitio estático en HTML, CSS y JavaScript, sin frameworks ni
 - **SPA con navegación por hash:** una sola página, con historial del navegador y secciones que se muestran sin recargar.
 - **Galerías de fotos:** 10 álbumes en WebP, con visor a pantalla completa.
 - **Fanzine:** visor página por página que dibuja cada PDF en un `<canvas>` con PDF.js, cargado solo cuando se abre.
-- **Merch:** formulario de pedido con validación. El pedido le llega a la banda por mail con EmailJS.
+- **Merch con carrito:** varios productos, talles y cantidades, guardado en el navegador. El pedido le llega a la banda por mail con EmailJS.
 - **Contacto:** formulario con validación, enviado con Web3Forms.
 - **Reproductor de audio** fijo, que sigue sonando al cambiar de sección.
 - **Página 404 propia**, `sitemap.xml` y `robots.txt`.
@@ -57,7 +57,7 @@ Después, abrir `http://localhost:5510`.
 |---|---|
 | Cambiar precios, alias, redes o avisos | `CONFIG`, en `js/main.js` |
 | Cambiar el color de acento | `--color-accent`, en `css/main.css` (y en `404.html`) |
-| Agregar un producto | Copiar un `.product-card` de `index.html` y ajustar su `abrirPedido('Nombre', 'categoria')` |
+| Agregar un producto | Copiar un `.product-card` de `index.html` y ajustar `data-producto` y `data-categoria` en su botón |
 | Agregar un video | Copiar un `.video-card` y cambiar el ID de YouTube en la imagen y en el link |
 | Agregar fotos a un álbum | Sumar los `.webp` numerados y actualizar la cantidad en `abrirGaleria(...)` |
 | Agregar páginas al fanzine | Sumar los PDF y actualizar `FANZINE_TOTAL`, en `js/main.js` |

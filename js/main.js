@@ -33,13 +33,14 @@ const CONFIG = {
   },
 
   // Merch por categoría.
-  //   precio:        en pesos, sin puntos.
-  //   requiereTalle: el pedido exige elegir talle.
-  //   aviso:         texto opcional que se muestra en la categoría
-  //                  (<p data-aviso="categoria">) y en el modal de pedido.
-  // En el HTML: <span data-precio="categoria">  y  abrirPedido('Nombre', 'categoria')
+  //   precio: en pesos, sin puntos.
+  //   talles: opcional. Si está, hay que elegir uno para agregar al carrito.
+  //   aviso:  opcional. Se muestra en la categoría (<p data-aviso="categoria">),
+  //           en el carrito y en el pedido.
+  // En el HTML: <span data-precio="categoria">  y
+  //             <button class="btn-pedir" data-producto="Nombre" data-categoria="categoria">
   merch: {
-    remera:   { precio: 25000, requiereTalle: true },
+    remera:   { precio: 25000, talles: ['XS', 'S', 'M', 'L', 'XL', 'XXL'] },
     totebag:  { precio: 20000, aviso: 'Preventa · Demora estimada: 10 días' },
     fanzine:  { precio: 7000 },
     stickers: { precio: 3000 },
@@ -149,7 +150,7 @@ hamburger.addEventListener('click', () => {
 });
 
 /* ============================================
-   VENTANAS (galería, visor y pedido)
+   VENTANAS (galería, visor, carrito y pedido)
    Cada ventana abierta suma un paso al historial: así el botón "atrás" del
    celular y la tecla Escape cierran la de más arriba en vez de cambiar de sección.
    ============================================ */
@@ -168,11 +169,13 @@ function quitarVentana() {
   if (!ventanas.length) document.body.style.overflow = '';
 }
 
-function cerrarVentana(el) {
+// cuantas: cerrar también las que están debajo (2 = esta y la anterior).
+function cerrarVentana(el, cuantas = 1) {
   if (ventanas[ventanas.length - 1] !== el) return;
-  quitarVentana();
-  // Deshace el paso del historial que sumó al abrirse.
-  if ((history.state?.ventanas || 0) > ventanas.length) history.back();
+  for (let i = 0; i < cuantas && ventanas.length; i++) quitarVentana();
+  // Deshace los pasos del historial que sumaron al abrirse.
+  const sobran = (history.state?.ventanas || 0) - ventanas.length;
+  if (sobran > 0) history.go(-sobran);
 }
 
 window.addEventListener('popstate', () => {
@@ -181,7 +184,10 @@ window.addEventListener('popstate', () => {
 });
 
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && ventanas.length) cerrarVentana(ventanas[ventanas.length - 1]);
+  if (e.key !== 'Escape' || !ventanas.length) return;
+  const arriba = ventanas[ventanas.length - 1];
+  if (arriba === modalMerch) cerrarModalMerch();
+  else cerrarVentana(arriba);
 });
 
 /* ============================================
@@ -249,10 +255,193 @@ window.cerrarVisor   = cerrarVisor;
 window.cambiarFoto   = cambiarFoto;
 
 /* ============================================
+   CARRITO — DATOS
+   Los productos salen de los botones del HTML:
+     <button class="btn-pedir" data-producto="Nombre" data-categoria="remera">
+   Cada ítem guarda { nombre, talle, cantidad }. El precio NO se guarda: se lee
+   siempre de CONFIG.merch, así un carrito viejo nunca muestra un precio viejo.
+   Queda en el navegador (localStorage) para que no se pierda al recargar.
+   ============================================ */
+const CARRITO_CLAVE  = 'noctilunio-carrito';
+const CARRITO_MAXIMO = 10;  // unidades por producto y talle
+
+// nombre → { categoria, foto }
+const productos = new Map();
+document.querySelectorAll('.btn-pedir[data-producto]').forEach(btn => {
+  const { producto, categoria } = btn.dataset;
+  if (!CONFIG.merch[categoria]) {
+    console.error(`Merch: "${producto}" tiene una categoría desconocida ("${categoria}")`);
+    return;
+  }
+  productos.set(producto, { categoria, foto: btn.closest('.product-card').querySelector('img').src });
+});
+
+const categoriaDe = nombre => CONFIG.merch[productos.get(nombre).categoria];
+
+let carrito = leerCarrito();
+
+// Lee el carrito guardado y descarta lo que ya no sirve (dato roto, producto o
+// talle que no existe más). Si el navegador no deja guardar, arranca vacío.
+function leerCarrito() {
+  try {
+    const guardado = JSON.parse(localStorage.getItem(CARRITO_CLAVE));
+    if (!Array.isArray(guardado)) return [];
+    return guardado.filter(item =>
+      item && productos.has(item.nombre) && talleValido(item.nombre, item.talle) &&
+      Number.isInteger(item.cantidad) && item.cantidad >= 1 && item.cantidad <= CARRITO_MAXIMO
+    );
+  } catch {
+    return [];
+  }
+}
+
+function talleValido(nombre, talle) {
+  const { talles } = categoriaDe(nombre);
+  return talles ? talles.includes(talle) : talle === '';
+}
+
+function guardarCarrito() {
+  try {
+    localStorage.setItem(CARRITO_CLAVE, JSON.stringify(carrito));
+  } catch {
+    // Sin permiso para guardar: el carrito funciona igual hasta cerrar la página.
+  }
+  pintarCarrito();
+}
+
+// Suma una unidad. Mismo producto y talle = mismo renglón.
+function agregarAlCarrito(nombre, talle = '') {
+  if (!productos.has(nombre) || !talleValido(nombre, talle)) return;
+  const item = carrito.find(i => i.nombre === nombre && i.talle === talle);
+  if (!item) carrito.push({ nombre, talle, cantidad: 1 });
+  else if (item.cantidad < CARRITO_MAXIMO) item.cantidad++;
+  guardarCarrito();
+}
+
+// cambio: +1 o -1. Al llegar a 0, el producto se quita.
+function cambiarCantidad(indice, cambio) {
+  const item = carrito[indice];
+  if (!item) return;
+  item.cantidad = Math.min(item.cantidad + cambio, CARRITO_MAXIMO);
+  if (item.cantidad < 1) carrito.splice(indice, 1);
+  guardarCarrito();
+}
+
+function quitarDelCarrito(indice) {
+  carrito.splice(indice, 1);
+  guardarCarrito();
+}
+
+const unidadesCarrito = () => carrito.reduce((n, i) => n + i.cantidad, 0);
+const totalCarrito    = () => carrito.reduce((n, i) => n + categoriaDe(i.nombre).precio * i.cantidad, 0);
+
+// "2 × Remera — Parque (M)"
+const describirItem = i => `${i.cantidad} × ${i.nombre}${i.talle ? ` (${i.talle})` : ''}`;
+
+/* ============================================
+   CARRITO — TARJETAS Y PANEL LATERAL
+   ============================================ */
+const panelCarrito     = document.getElementById('panelCarrito');
+const carritoLista     = document.getElementById('carritoLista');
+const carritoContador  = document.getElementById('carritoContador');
+const btnCarrito       = document.getElementById('btnCarrito');
+const btnCerrarCarrito = document.getElementById('btnCerrarCarrito');
+const moldeItem        = document.getElementById('moldeItemCarrito');
+
+function pintarCarrito() {
+  const unidades = unidadesCarrito();
+  carritoContador.textContent = unidades;
+  carritoContador.hidden = !unidades;
+  btnCarrito.setAttribute('aria-label', unidades ? `Ver carrito (${unidades})` : 'Ver carrito');
+  document.getElementById('carritoVacio').hidden = !!unidades;
+  document.getElementById('carritoPie').hidden = !unidades;
+  document.getElementById('carritoTotal').textContent = formatoPrecio(totalCarrito());
+
+  carritoLista.replaceChildren(...carrito.map((item, indice) => {
+    const li  = moldeItem.content.firstElementChild.cloneNode(true);
+    const cat = categoriaDe(item.nombre);
+    const poner = (clase, texto) => { li.querySelector(clase).textContent = texto; };
+    li.dataset.indice = indice;
+    li.querySelector('.carrito-foto').src = productos.get(item.nombre).foto;
+    poner('.carrito-nombre', item.nombre);
+    poner('.carrito-detalle', [item.talle && `Talle ${item.talle}`, cat.aviso].filter(Boolean).join(' · '));
+    poner('.carrito-unidades', item.cantidad);
+    poner('.carrito-precio', formatoPrecio(cat.precio * item.cantidad));
+    li.querySelector('[data-accion="sumar"]').disabled = item.cantidad >= CARRITO_MAXIMO;
+    return li;
+  }));
+}
+
+function abrirCarrito() {
+  abrirVentana(panelCarrito);
+  btnCerrarCarrito.focus();
+}
+
+// Botones de talle en las tarjetas de las categorías que tienen "talles" en CONFIG
+document.querySelectorAll('.btn-pedir[data-producto]').forEach(btn => {
+  const talles = CONFIG.merch[btn.dataset.categoria]?.talles;
+  if (!talles) return;
+  const grupo = document.createElement('div');
+  grupo.className = 'talles';
+  grupo.setAttribute('role', 'group');
+  grupo.setAttribute('aria-label', 'Talle');
+  talles.forEach(talle => {
+    const b = document.createElement('button');
+    b.className = 'talle';
+    b.textContent = talle;
+    b.setAttribute('aria-pressed', 'false');
+    grupo.append(b);
+  });
+  const error = document.createElement('p');
+  error.className = 'form-error talles-error';
+  error.setAttribute('role', 'alert');
+  error.hidden = true;
+  btn.before(grupo, error);
+});
+
+document.getElementById('merch').addEventListener('click', e => {
+  const talle = e.target.closest('.talle');
+  if (talle) {
+    talle.parentElement.querySelectorAll('.talle').forEach(b => b.setAttribute('aria-pressed', String(b === talle)));
+    talle.closest('.product-info').querySelector('.talles-error').hidden = true;
+    return;
+  }
+
+  const btn = e.target.closest('.btn-pedir[data-producto]');
+  if (!btn) return;
+  const info   = btn.closest('.product-info');
+  const elegido = info.querySelector('.talle[aria-pressed="true"]');
+  if (info.querySelector('.talles') && !elegido) {
+    const error = info.querySelector('.talles-error');
+    error.textContent = 'Elegí un talle.';
+    error.hidden = false;
+    return;
+  }
+  agregarAlCarrito(btn.dataset.producto, elegido ? elegido.textContent : '');
+  abrirCarrito();
+});
+
+carritoLista.addEventListener('click', e => {
+  const btn = e.target.closest('[data-accion]');
+  if (!btn) return;
+  const { accion } = btn.dataset;
+  const indice = Number(btn.closest('.carrito-item').dataset.indice);
+  if (accion === 'sumar')  cambiarCantidad(indice, 1);
+  if (accion === 'restar') cambiarCantidad(indice, -1);
+  if (accion === 'quitar') quitarDelCarrito(indice);
+  // La lista se vuelve a dibujar: devolver el foco al mismo botón, o al de cerrar.
+  (carritoLista.querySelector(`[data-indice="${indice}"] [data-accion="${accion}"]:not(:disabled)`) || btnCerrarCarrito).focus();
+});
+
+btnCarrito.addEventListener('click', abrirCarrito);
+btnCerrarCarrito.addEventListener('click', () => cerrarVentana(panelCarrito));
+panelCarrito.addEventListener('click', e => { if (e.target === panelCarrito) cerrarVentana(panelCarrito); });
+document.getElementById('btnContinuar').addEventListener('click', () => abrirPedido());
+
+/* ============================================
    MERCH — MODAL DE PEDIDO
    ============================================ */
 const modalMerch      = document.getElementById('modalMerch');
-const modalMerchTitle = document.getElementById('modalMerchTitle');
 const modalMerchProduct = document.getElementById('modalMerchProduct');
 const modalMerchPrice = document.getElementById('modalMerchPrice');
 const modalMerchAviso = document.getElementById('modalMerchAviso');
@@ -260,7 +449,7 @@ const formMerch       = document.getElementById('formMerch');
 const formSuccessMsg  = document.getElementById('formSuccessMsg');
 const merchEnvioError = document.getElementById('merch-envio-error');
 
-let productoActual = {};
+let enviandoPedido = false;
 
 /* Errores dentro del formulario (reutilizable en cualquier form).
    Cada campo tiene debajo un <p class="form-error" id="<id-del-campo>-error" hidden>. */
@@ -283,27 +472,27 @@ function limpiarErrores(form) {
   form.querySelectorAll('.form-error').forEach(caja => { caja.textContent = ''; caja.hidden = true; });
 }
 
-function abrirPedido(nombre, categoria) {
-  const cat = CONFIG.merch[categoria];
-  if (!cat) {
-    console.error(`abrirPedido: categoría desconocida "${categoria}"`);
-    return;
+// Datos del comprador. Se abre encima del panel del carrito: al cerrarla se vuelve a él.
+// Lo que la persona ya escribió se conserva hasta que el pedido sale bien.
+function abrirPedido() {
+  if (!carrito.length) return;
+  if (!enviandoPedido) {
+    modalMerchProduct.textContent = carrito.map(describirItem).join('\n');
+    modalMerchPrice.textContent = formatoPrecio(totalCarrito());
+
+    const conAviso = [...new Set(carrito.map(i => productos.get(i.nombre).categoria))].filter(c => CONFIG.merch[c].aviso);
+    modalMerchAviso.textContent = conAviso.map(c => `${c}: ${CONFIG.merch[c].aviso}`).join(' / ');
+    modalMerchAviso.hidden = !conAviso.length;
+
+    formMerch.style.display = 'block';
+    formSuccessMsg.style.display = 'none';
   }
-  productoActual = { nombre, precio: cat.precio, requiereTalle: !!cat.requiereTalle };
-  modalMerchTitle.textContent = 'PEDIDO';
-  modalMerchProduct.textContent = nombre;
-  modalMerchPrice.textContent = formatoPrecio(cat.precio);
-  modalMerchAviso.textContent = cat.aviso || '';
-  modalMerchAviso.hidden = !cat.aviso;
-  formMerch.reset();
-  limpiarErrores(formMerch);
-  formMerch.style.display = 'block';
-  formSuccessMsg.style.display = 'none';
   abrirVentana(modalMerch);
 }
 
 function cerrarModalMerch() {
-  cerrarVentana(modalMerch);
+  // Con el pedido ya enviado no tiene sentido volver al carrito vacío: se cierran las dos.
+  cerrarVentana(modalMerch, formSuccessMsg.style.display === 'block' ? 2 : 1);
 }
 
 // Lleva a Merch con una categoría abierta y a la vista.
@@ -320,7 +509,6 @@ function abrirCategoriaMerch(categoria) {
   requestAnimationFrame(() => detalle.scrollIntoView({ behavior: 'smooth', block: 'start' }));
 }
 
-window.abrirPedido         = abrirPedido;
 window.cerrarModalMerch    = cerrarModalMerch;
 window.abrirCategoriaMerch = abrirCategoriaMerch;
 
@@ -340,16 +528,12 @@ formMerch.addEventListener('submit', async e => {
   const nombre = formMerch.nombre.value.trim();
   const email  = formMerch.email.value.trim();
   const tel    = formMerch.tel.value.trim();
-  const talle  = formMerch.talle.value;
 
   const errores = [];
   if (!nombre) errores.push([formMerch.nombre, 'Ingresá tu nombre completo.']);
   if (!tel)    errores.push([formMerch.tel, 'Ingresá tu teléfono o WhatsApp.']);
   if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     errores.push([formMerch.email, 'Ingresá un email válido.']);
-  }
-  if (productoActual.requiereTalle && talle === '—') {
-    errores.push([formMerch.talle, 'Elegí un talle.']);
   }
 
   if (errores.length) {
@@ -358,9 +542,8 @@ formMerch.addEventListener('submit', async e => {
     return;
   }
 
-  // Si mientras se envía se abre otro producto, el resultado de este
-  // pedido no tiene que aparecer en la ventana del otro.
-  const pedidoEnviado = productoActual;
+  const enviados = carrito.map(i => ({ ...i }));
+  enviandoPedido = true;
 
   const btn = formMerch.querySelector('.btn-enviar');
   btn.disabled    = true;
@@ -370,9 +553,9 @@ formMerch.addEventListener('submit', async e => {
     nombre:   nombre,
     email:    email,
     tel:      tel,
-    talle:    talle,
-    producto: productoActual.nombre,
-    precio:   formatoPrecio(productoActual.precio),
+    talle:    'en cada producto',
+    producto: enviados.map(describirItem).join(' + '),
+    precio:   formatoPrecio(totalCarrito()),
     notas:    formMerch.notas.value.trim() || 'Sin notas',
   };
 
@@ -383,19 +566,27 @@ formMerch.addEventListener('submit', async e => {
       { ...datos, alias: CONFIG.alias }
     );
 
-    if (productoActual !== pedidoEnviado) return;
+    // Se saca del carrito solo lo enviado, por si se agregó algo mientras tanto.
+    enviados.forEach(e => {
+      const item = carrito.find(i => i.nombre === e.nombre && i.talle === e.talle);
+      if (item) item.cantidad -= e.cantidad;
+    });
+    carrito = carrito.filter(i => i.cantidad > 0);
+    guardarCarrito();
+
+    formMerch.reset();
     formMerch.style.display      = 'none';
     formSuccessMsg.style.display = 'block';
 
   } catch (err) {
     console.error('Error al enviar:', err);
-    if (productoActual !== pedidoEnviado) return;
     merchEnvioError.textContent =
       `Hubo un error al enviar el pedido. Intentá de nuevo o escribinos por Instagram (@${CONFIG.contacto.instagram}).`;
     merchEnvioError.hidden = false;
   } finally {
     // Siempre se restaura: si salió bien, el form queda oculto y el botón
     // listo para el próximo pedido; si falló, para reintentar.
+    enviandoPedido  = false;
     btn.disabled    = false;
     btn.textContent = 'CONFIRMAR PEDIDO';
   }
@@ -603,6 +794,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Datos centralizados (alias, etc.)
   aplicarConfig();
+  pintarCarrito();
 
   // Inicializar navegación
   handleHash();
