@@ -1,92 +1,69 @@
 # NOCTILUNIO — Sitio Oficial
 
-## Estructura del proyecto
+Sitio oficial de la banda **Noctilunio** (Córdoba, Argentina): **[noctilunio.musica.ar](https://noctilunio.musica.ar/)**
+
+Proyecto freelance. Sitio estático en HTML, CSS y JavaScript, sin frameworks ni build, pensado para tener costo de mantenimiento mínimo.
+
+## Funcionalidades
+
+- **SPA con navegación por hash:** una sola página, con historial del navegador y secciones que se muestran sin recargar.
+- **Galerías de fotos:** 10 álbumes en WebP, con visor a pantalla completa.
+- **Fanzine:** visor página por página que dibuja cada PDF en un `<canvas>` con PDF.js, cargado solo cuando se abre.
+- **Merch:** formulario de pedido con validación. El pedido le llega a la banda por mail con EmailJS.
+- **Contacto:** formulario con validación, enviado con Web3Forms.
+- **Reproductor de audio** fijo, que sigue sonando al cambiar de sección.
+- **Página 404 propia**, `sitemap.xml` y `robots.txt`.
+
+## Decisiones técnicas
+
+- **Datos editables en un solo lugar:** precios, alias, redes y avisos están en el objeto `CONFIG`, al principio de `js/main.js`. El HTML los toma con atributos `data-*`, así que cambiar un precio es editar una línea.
+- **Errores dentro del formulario:** se muestran todos juntos, con `aria-invalid`, `aria-describedby` y foco en el primer campo con error.
+- **Caché:** CSS, JS y audio se guardan 30 días en el navegador (`_headers`). El CSS y el JS llevan versión en la URL (`?v=`) para que los cambios se vean enseguida.
+- **Seguridad:** cabeceras HTTP en `_headers` y EmailJS con versión fija e `integrity` (SRI).
+
+## Tecnologías
+
+HTML5 · CSS3 · JavaScript · PDF.js · EmailJS · Web3Forms · Netlify · Cloudflare
+
+## Estructura
 
 ```
-noctilunio/
-├── index.html          ← SPA principal (única página)
-├── css/
-│   └── main.css        ← TODO el CSS centralizado (variables, secciones, responsive)
-├── js/
-│   └── main.js         ← TODO el JS (nav, galería, merch, fanzine, formularios)
-├── fotos-fondo/        ← Imágenes del slideshow del fondo (fondo1.webp, fondo2.webp, fondo3.webp)
-├── fotos-shows/        ← Carpetas por show, cada una con portada.webp + 1.webp, 2.webp...
-│   ├── chili/
-│   ├── terraza/
-│   ├── grabacion/
-│   ├── bela/
-│   ├── sesion/
-│   ├── petalos/
-│   ├── aparece/
-│   ├── mundo-feliz/
-│   ├── alejandria/
-│   └── casi-cultural/
-├── remeras/            ← Imágenes de remeras (PNG o WebP)
-├── totebags/           ← Imágenes de totebags (PNG o WebP)
-├── fanzine/            ← PDFs del fanzine (1.pdf, 2.pdf ... 16.pdf)
-├── assets/
-│   └── integrantes/    ← Fotos individuales (camila.webp, francisco.webp, maciel.webp)
-└── logo.PNG
+├── index.html           SPA principal
+├── 404.html             Página de "no encontrado"
+├── css/main.css         Todo el CSS (variables, secciones, responsive)
+├── js/main.js           Todo el JS (CONFIG, navegación, galerías, merch, fanzine, formularios)
+├── fotos-fondo/         Fondos del sitio
+├── fotos-shows/         Una carpeta por álbum: portada.webp + 1.webp, 2.webp...
+├── fanzine/             portada.webp + un PDF por página (1.pdf ... 16.pdf)
+├── remeras/, totebags/  Fotos del merch
+├── plantillas-email/    Copia de la plantilla del mail de pedido
+├── _headers             Caché y cabeceras de seguridad
+└── portfolio.json       Datos que lee el portafolio de Nova Codding
 ```
+
+## Cómo correrlo
+
+No hay nada que instalar ni compilar. Alcanza con cualquier servidor estático:
+
+```bash
+python -m http.server 5510
+```
+
+Después, abrir `http://localhost:5510`.
+
+## Mantenimiento
+
+| Para... | Dónde |
+|---|---|
+| Cambiar precios, alias, redes o avisos | `CONFIG`, en `js/main.js` |
+| Cambiar el color de acento | `--color-accent`, en `css/main.css` (y en `404.html`) |
+| Agregar un producto | Copiar un `.product-card` de `index.html` y ajustar su `abrirPedido('Nombre', 'categoria')` |
+| Agregar un video | Copiar un `.video-card` y cambiar el ID de YouTube en la imagen y en el link |
+| Agregar fotos a un álbum | Sumar los `.webp` numerados y actualizar la cantidad en `abrirGaleria(...)` |
+| Agregar páginas al fanzine | Sumar los PDF y actualizar `FANZINE_TOTAL`, en `js/main.js` |
+
+Si cambia `main.css` o `main.js`, hay que subir el número de `?v=` en `index.html`.
 
 ---
 
-
-
-### Shows
-
-Cuando haya fechas confirmadas, en la sección `#shows` de `index.html`:
-
-```html
-<!-- Con entrada por PassLine -->
-<div class="show-card">
-  <div class="show-date-block">
-    <div class="show-day">15</div>
-    <div class="show-month">AGO</div>
-  </div>
-  <div class="show-info">
-    <h3 class="show-venue">NOMBRE DEL LUGAR</h3>
-    <p class="show-city">Córdoba · Puertas: 21:00 hs</p>
-    <div class="show-actions">
-      <a href="https://passline.com/..." target="_blank" class="btn-show btn-show--primary">ENTRADAS</a>
-    </div>
-  </div>
-</div>
-
-<!-- Entrada libre -->
-<div class="show-card">
-  ...
-  <span class="btn-show btn-show--ghost" style="cursor:default;">ENTRADA LIBRE</span>
-</div>
-
-<!-- A la gorra / en puerta -->
-<span class="btn-show btn-show--ghost" style="cursor:default;">EN PUERTA</span>
-```
-
----
-
-###  Prensa
-
-En la sección `#prensa`, reemplazár los 3 cards placeholder con los datos reales:
-```html
-<div class="prensa-card">
-  <p class="prensa-medio">NOMBRE DEL MEDIO</p>
-  <p class="prensa-titulo">Titular de la nota</p>
-  <div class="prensa-footer">
-    <span class="prensa-fecha">Marzo 2025</span>
-    <a href="https://link-a-la-nota.com" target="_blank" class="btn-prensa">LEER NOTA</a>
-  </div>
-</div>
-```
-
----
-
-
-## 📝 Notas de mantenimiento
-
-- **Cambiar color de acento:** `css/main.css` → buscar `--color-accent: #c996e3`
-- **Cambiar bio:** `index.html` → sección `#noctilunio` → párrafo `.bio-text`
-- **Agregar producto merch:** copiar un bloque `<div class="product-card">` existente
-- **Agregar video YouTube:** copiar un `.video-card` y actualizar el ID de YouTube en la URL de la imagen y el onclick
-- **Agregar página fanzine:** cambiar `const FANZINE_TOTAL = 16` en `js/main.js`
-
+Desarrollado por **Francisco Campodónico** · [GitHub](https://github.com/FranCampo7) · [Nova Codding](https://novacodding.netlify.app/)

@@ -7,13 +7,13 @@
   <title>NOCTILUNIO | Sitio Oficial</title>
 
   <!-- SEO básico -->
-  <meta name="description" content="Noctilunio — Banda de rock de Córdoba, Argentina. Shows, fotos, videos, merch y fanzine oficial.">
-  <meta name="keywords" content="Noctilunio, banda, rock, Córdoba, Argentina, música, shows">
+  <meta name="description" content="Noctilunio — Banda de rock de Córdoba, Argentina. Fotos, videos, merch y fanzine oficial.">
+  <meta name="keywords" content="Noctilunio, banda, rock, Córdoba, Argentina, música, merch, fanzine">
   <meta name="author" content="Noctilunio">
 
   <!-- Open Graph (previsualización en redes) -->
   <meta property="og:title" content="NOCTILUNIO | Sitio Oficial">
-  <meta property="og:description" content="Banda de rock de Córdoba, Argentina. Shows, fotos, videos y merch oficial.">
+  <meta property="og:description" content="Banda de rock de Córdoba, Argentina. Fotos, videos, merch y fanzine oficial.">
   <meta property="og:image" content="https://noctilunio.musica.ar/preview.jpg">
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary_large_image">
@@ -31,7 +31,7 @@
   <!-- EmailJS (para el formulario de merch) -->
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
   <script>
-    // Reemplazá 'TU_PUBLIC_KEY' con tu Public Key de emailjs.com
+    // Public Key de EmailJS (no es secreta: está hecha para ir en el HTML)
     emailjs.init('L1QYGo6OT4hGHy4RE');
   </script>
 </head>
@@ -941,7 +941,7 @@
     <!--
       Audio para web: MP3 128 kbps (~4,6 MB) generado desde el export de Pro Tools:
         ffmpeg -i vamos-a-jugar.mp3 -map 0:a -map_metadata -1 -c:a libmp3lame -b:a 128k vamos-a-jugar-128.mp3
-      Si se reemplaza el audio, usar un nombre de archivo nuevo (los navegadores lo guardan hasta 4 h).
+      Si se reemplaza el audio, usar un nombre de archivo nuevo (los navegadores lo guardan 30 días, ver _headers).
     -->
     <audio class="player-audio" controls>
       <source src="vamos-a-jugar-128.mp3" type="audio/mpeg">
