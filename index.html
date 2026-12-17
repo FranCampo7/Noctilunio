@@ -113,11 +113,11 @@
         <div class="alias-box">
           <p class="alias-label">Pago por transferencia / ALIAS</p>
           <p class="alias-value" data-config="alias">noctilunio.musica</p>
-          <p class="alias-monto">Total a transferir: <strong id="modalMerchPrice"></strong></p>
+          <p class="alias-monto">Total: <strong id="modalMerchPrice"></strong> · Envío a coordinar</p>
         </div>
 
         <p style="font-size:0.75rem; color:var(--color-text-muted); margin-bottom:16px; line-height:1.6;">
-          Una vez confirmado el pago, nos comunicaremos con vos para coordinar la entrega o el envío.
+          Cuando confirmes el pedido, te escribimos en menos de 24 hs para coordinar el pago y el envío.
         </p>
 
         <p class="form-error form-error--envio" id="merch-envio-error" role="alert" hidden></p>
@@ -128,7 +128,7 @@
       <div id="formSuccessMsg" class="form-success" style="display:none;">
         <div class="form-success-icon">🌙</div>
         <h3>¡PEDIDO RECIBIDO!</h3>
-        <p>Gracias por tu compra. Nos pondremos en contacto en las próximas 24hs para coordinar el pago y la entrega.</p>
+        <p>¡Gracias! Te escribimos en menos de 24 hs para coordinar el pago y el envío.</p>
       </div>
     </div>
   </div>
@@ -148,6 +148,7 @@
 
       <div class="panel-carrito-pie" id="carritoPie" hidden>
         <p class="carrito-total">Total <strong id="carritoTotal"></strong></p>
+        <p class="carrito-detalle">Envío a coordinar</p>
         <button class="btn-enviar" id="btnContinuar">CONTINUAR</button>
       </div>
     </div>
@@ -641,8 +642,8 @@
       <p class="section-subtitle">Pago por transferencia · ALIAS: <span data-config="alias">noctilunio.musica</span></p>
 
       <p class="merch-intro">
-        Agregá lo que quieras al carrito, completá tus datos y realizá el pago por transferencia al alias <strong data-config="alias">noctilunio.musica</strong>.
-        Te contactaremos en menos de 24hs para coordinar la entrega.
+        Agregá lo que quieras al carrito y dejanos tus datos.
+        Te escribimos en menos de 24 hs para coordinar el pago y el envío.
       </p>
 
       <!-- REMERAS -->
@@ -987,7 +988,7 @@
   </div>
 
   <!-- JS Principal -->
-  <script src="js/main.js?v=20261217c"></script>
+  <script src="js/main.js?v=20261217d"></script>
 
 </body>
 </html>

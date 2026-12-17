@@ -648,7 +648,8 @@ async function cargarPaginaFanzine(n) {
 
   try {
     // Cada página del fanzine es un PDF separado
-    const loadingTask = pdfjsLib.getDocument(`fanzine/${n}.pdf`);
+    // isEvalSupported: false → evita que un PDF alterado ejecute código (CVE-2024-4367)
+    const loadingTask = pdfjsLib.getDocument({ url: `fanzine/${n}.pdf`, isEvalSupported: false });
     fanzinePdfDoc = await loadingTask.promise;
 
     const page = await fanzinePdfDoc.getPage(1);
