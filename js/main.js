@@ -273,7 +273,9 @@ document.querySelectorAll('.btn-pedir[data-producto]').forEach(btn => {
     console.error(`Merch: "${producto}" tiene una categoría desconocida ("${categoria}")`);
     return;
   }
-  productos.set(producto, { categoria, foto: btn.closest('.product-card').querySelector('img').src });
+  const tarjeta = btn.closest('.product-card');
+  const foto = tarjeta.querySelector('.foto-producto') || tarjeta.querySelector('img');
+  productos.set(producto, { categoria, foto: foto.src });
 });
 
 const categoriaDe = nombre => CONFIG.merch[productos.get(nombre).categoria];
@@ -397,6 +399,29 @@ document.querySelectorAll('.btn-pedir[data-producto]').forEach(btn => {
   error.setAttribute('role', 'alert');
   error.hidden = true;
   btn.before(grupo, error);
+});
+
+// Tarjetas con varias fotos (.product-fotos): en el celular se deslizan con el
+// dedo; las flechas son para el mouse y el teclado.
+document.querySelectorAll('.product-fotos').forEach(fotos => {
+  const marco = document.createElement('div');
+  marco.className = 'product-fotos-marco';
+  fotos.before(marco);
+  marco.append(fotos);
+
+  const mover = dir => {
+    const total  = fotos.children.length;
+    const actual = Math.round(fotos.scrollLeft / fotos.clientWidth);
+    fotos.scrollTo({ left: ((actual + dir + total) % total) * fotos.clientWidth, behavior: 'smooth' });
+  };
+  [[-1, '‹', 'Foto anterior'], [1, '›', 'Foto siguiente']].forEach(([dir, signo, texto]) => {
+    const b = document.createElement('button');
+    b.className = `product-flecha product-flecha--${dir < 0 ? 'izq' : 'der'}`;
+    b.textContent = signo;
+    b.setAttribute('aria-label', texto);
+    b.addEventListener('click', () => mover(dir));
+    marco.append(b);
+  });
 });
 
 document.getElementById('merch').addEventListener('click', e => {
