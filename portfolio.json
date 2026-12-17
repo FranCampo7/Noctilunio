@@ -1,10 +1,10 @@
 {
   "titulo": "Noctilunio",
-  "descripcion": "Sitio oficial de la banda cordobesa Noctilunio. SPA con galería de fotos y modal, videos de YouTube, sección de merch con pedidos por WhatsApp, reproductor de audio y sección de inéditos con efecto glitch.",
+  "descripcion": "Sitio oficial de la banda cordobesa Noctilunio. SPA sin frameworks con galerías de fotos, videos, visor de fanzine en PDF, reproductor de audio y merch con pedidos que le llegan a la banda por mail.",
   "categoria": "institucional",
   "tags": ["Música", "Banda", "Merch"],
   "tecnologias": ["HTML", "CSS", "JavaScript"],
-  "url": "https://noctilunio.netlify.app/",
+  "url": "https://noctilunio.musica.ar/",
   "estado": "terminado",
   "destacado": true
 }
