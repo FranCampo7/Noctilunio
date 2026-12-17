@@ -19,14 +19,14 @@
   <meta name="twitter:card" content="summary_large_image">
 
   <!-- Favicon -->
-  <link rel="icon" type="image/png" href="logo.png">
-  <link rel="apple-touch-icon" href="logo.png">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="apple-touch-icon" href="favicon.png">
 
   <!-- Fuentes -->
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600&family=Oswald:wght@400;500;700&display=swap" rel="stylesheet">
 
   <!-- CSS principal -->
-  <link rel="stylesheet" href="css/main.css?v=20261217c">
+  <link rel="stylesheet" href="css/main.css?v=20261217d">
 
   <!-- EmailJS (para el formulario de merch). Versión fija + huella (integrity): si se
        actualiza, cambiar las dos juntas o el navegador bloquea el script. -->
@@ -53,7 +53,7 @@
   <!-- ==========================================
        VISOR GRANDE DE FOTOS
        ========================================== -->
-  <div id="visorGrande">
+  <div id="visorGrande" role="dialog" aria-modal="true" aria-label="Foto ampliada">
     <button class="cerrar-visor" onclick="cerrarVisor()" aria-label="Cerrar visor">&times;</button>
     <button class="flecha flecha-izq" onclick="cambiarFoto(-1)" aria-label="Foto anterior">&#10094;</button>
     <img id="imgEnVisor" src="" alt="Foto en tamaño completo">
@@ -63,7 +63,7 @@
   <!-- ==========================================
        MODAL — GALERÍA DE ÁLBUM
        ========================================== -->
-  <div id="modalGaleria" class="modal-galeria">
+  <div id="modalGaleria" class="modal-galeria" role="dialog" aria-modal="true" aria-labelledby="tituloGaleria">
     <div class="modal-inner">
       <div class="modal-header">
         <button class="btn-volver" onclick="cerrarGaleria()">← VOLVER</button>
@@ -76,7 +76,7 @@
   <!-- ==========================================
        MODAL — PEDIDO MERCH
        ========================================== -->
-  <div id="modalMerch" class="modal-merch">
+  <div id="modalMerch" class="modal-merch" role="dialog" aria-modal="true" aria-labelledby="modalMerchTitle">
     <div class="modal-merch-inner">
       <button class="cerrar-modal-merch" onclick="cerrarModalMerch()" aria-label="Cerrar">&times;</button>
 
@@ -176,19 +176,19 @@
        NAVBAR
        ========================================== -->
   <nav class="navbar">
-    <div class="logo-chico" data-section="inicio">NOCTILUNIO</div>
+    <a class="logo-chico" href="#inicio" data-section="inicio">NOCTILUNIO</a>
 
     <!-- Desktop -->
     <ul class="nav-links">
-      <li><a data-section="inicio" class="active">INICIO</a></li>
-      <li><a data-section="noctilunio">NOCTILUNIO</a></li>
-      <!-- <li><a data-section="shows">SHOWS</a></li> -->
-      <li><a data-section="fotos">FOTOS</a></li>
-      <li><a data-section="videos">VIDEOS</a></li>
-      <!-- <li><a data-section="prensa">PRENSA</a></li> -->
-      <li><a data-section="fanzine">FANZINE</a></li>
-      <li><a data-section="merch">MERCH</a></li>
-      <li><a data-section="contacto">CONTACTO</a></li>
+      <li><a href="#inicio" data-section="inicio" class="active">INICIO</a></li>
+      <li><a href="#noctilunio" data-section="noctilunio">NOCTILUNIO</a></li>
+      <!-- <li><a href="#shows" data-section="shows">SHOWS</a></li> -->
+      <li><a href="#fotos" data-section="fotos">FOTOS</a></li>
+      <li><a href="#videos" data-section="videos">VIDEOS</a></li>
+      <!-- <li><a href="#prensa" data-section="prensa">PRENSA</a></li> -->
+      <li><a href="#fanzine" data-section="fanzine">FANZINE</a></li>
+      <li><a href="#merch" data-section="merch">MERCH</a></li>
+      <li><a href="#contacto" data-section="contacto">CONTACTO</a></li>
     </ul>
 
     <!-- Carrito -->
@@ -200,22 +200,22 @@
     </button>
 
     <!-- Hamburger -->
-    <button class="hamburger" id="hamburger" aria-label="Abrir menú">
+    <button class="hamburger" id="hamburger" aria-label="Menú" aria-expanded="false" aria-controls="navMobile">
       <span></span><span></span><span></span>
     </button>
   </nav>
 
   <!-- Mobile nav -->
   <ul class="nav-mobile" id="navMobile">
-    <li><a data-section="inicio">INICIO</a></li>
-    <li><a data-section="noctilunio">NOCTILUNIO</a></li>
-    <!-- <li><a data-section="shows">SHOWS</a></li> -->
-    <li><a data-section="fotos">FOTOS</a></li>
-    <li><a data-section="videos">VIDEOS</a></li>
-    <!-- <li><a data-section="prensa">PRENSA</a></li> -->
-    <li><a data-section="fanzine">FANZINE</a></li>
-    <li><a data-section="merch">MERCH</a></li>
-    <li><a data-section="contacto">CONTACTO</a></li>
+    <li><a href="#inicio" data-section="inicio">INICIO</a></li>
+    <li><a href="#noctilunio" data-section="noctilunio">NOCTILUNIO</a></li>
+    <!-- <li><a href="#shows" data-section="shows">SHOWS</a></li> -->
+    <li><a href="#fotos" data-section="fotos">FOTOS</a></li>
+    <li><a href="#videos" data-section="videos">VIDEOS</a></li>
+    <!-- <li><a href="#prensa" data-section="prensa">PRENSA</a></li> -->
+    <li><a href="#fanzine" data-section="fanzine">FANZINE</a></li>
+    <li><a href="#merch" data-section="merch">MERCH</a></li>
+    <li><a href="#contacto" data-section="contacto">CONTACTO</a></li>
   </ul>
 
   <!-- ==========================================
@@ -473,7 +473,7 @@
 
       <div class="video-grid">
 
-        <div class="video-card" onclick="window.open('https://www.youtube.com/watch?v=bktzmiy9XLM', '_blank')">
+        <a class="video-card" href="https://www.youtube.com/watch?v=bktzmiy9XLM" target="_blank" rel="noopener">
           <div class="video-thumb-wrapper">
             <img src="https://img.youtube.com/vi/bktzmiy9XLM/hqdefault.jpg" alt="Fragmento final de Ninkasi junto a La Poeta Somnífera" loading="lazy">
             <div class="play-icon">
@@ -484,9 +484,9 @@
             </div>
           </div>
           <p class="video-label">Fragmento final de Ninkasi junto a La Poeta Somnífera</p>
-        </div>
+        </a>
 
-        <div class="video-card" onclick="window.open('https://www.youtube.com/watch?v=10zz7wXi03I', '_blank')">
+        <a class="video-card" href="https://www.youtube.com/watch?v=10zz7wXi03I" target="_blank" rel="noopener">
           <div class="video-thumb-wrapper">
             <img src="https://img.youtube.com/vi/10zz7wXi03I/hqdefault.jpg" alt="Aparece Vol II en El Bastón del Moro" loading="lazy">
             <div class="play-icon">
@@ -497,7 +497,7 @@
             </div>
           </div>
           <p class="video-label">Aparece Vol. II en El Bastón del Moro (Video de Parka Vasta)</p>
-        </div>
+        </a>
 
       </div>
 
@@ -955,10 +955,10 @@
       <p class="footer-copy">© 2026 Noctilunio — Córdoba, Argentina</p>
 
       <ul class="footer-links">
-        <li><a data-section="inicio">Inicio</a></li>
-        <!-- <li><a data-section="shows">Shows</a></li> -->
-        <li><a data-section="merch">Merch</a></li>
-        <li><a data-section="contacto">Contacto</a></li>
+        <li><a href="#inicio" data-section="inicio">Inicio</a></li>
+        <!-- <li><a href="#shows" data-section="shows">Shows</a></li> -->
+        <li><a href="#merch" data-section="merch">Merch</a></li>
+        <li><a href="#contacto" data-section="contacto">Contacto</a></li>
       </ul>
 
       <div class="footer-socials">
@@ -1006,7 +1006,7 @@
   </div>
 
   <!-- JS Principal -->
-  <script src="js/main.js?v=20261217e"></script>
+  <script src="js/main.js?v=20261217f"></script>
 
 </body>
 </html>

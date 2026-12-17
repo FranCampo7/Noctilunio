@@ -43,6 +43,7 @@ body {
   font-family: var(--font-body);
   overflow: hidden;
   height: 100vh;
+  height: 100dvh;  /* descuenta la barra del navegador en el celular */
 }
 
 img { display: block; max-width: 100%; }
@@ -212,6 +213,7 @@ a { text-decoration: none; color: inherit; }
    ============================================ */
 .main-container {
   height: 100vh;
+  height: 100dvh;  /* descuenta la barra del navegador en el celular */
   padding-top: var(--nav-height);
   padding-bottom: var(--player-height);
   overflow-y: auto;
@@ -235,6 +237,7 @@ a { text-decoration: none; color: inherit; }
   justify-content: center;
   align-items: center;
   height: calc(100vh - var(--nav-height) - var(--player-height));
+  height: calc(100dvh - var(--nav-height) - var(--player-height));
   padding: 0;
 }
 
@@ -709,6 +712,7 @@ a { text-decoration: none; color: inherit; }
 }
 
 .video-card {
+  display: block;
   background: var(--color-card);
   border-radius: var(--radius-md);
   overflow: hidden;
@@ -1672,13 +1676,6 @@ a { text-decoration: none; color: inherit; }
   color: var(--color-text-muted);
   text-transform: uppercase;
   margin-bottom: 10px;
-}
-.management-name {
-  font-family: var(--font-display);
-  font-size: 1rem;
-  color: #fff;
-  letter-spacing: 1px;
-  margin-bottom: 6px;
 }
 .management-link {
   font-size: 0.8rem;

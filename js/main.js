@@ -141,12 +141,14 @@ const navMobile  = document.getElementById('navMobile');
 
 function closeMobileMenu() {
   hamburger.classList.remove('open');
+  hamburger.setAttribute('aria-expanded', 'false');
   navMobile.classList.remove('open');
 }
 
 hamburger.addEventListener('click', () => {
-  hamburger.classList.toggle('open');
-  navMobile.classList.toggle('open');
+  const abierto = hamburger.classList.toggle('open');
+  navMobile.classList.toggle('open', abierto);
+  hamburger.setAttribute('aria-expanded', String(abierto));
 });
 
 /* ============================================
@@ -154,19 +156,30 @@ hamburger.addEventListener('click', () => {
    Cada ventana abierta suma un paso al historial: así el botón "atrás" del
    celular y la tecla Escape cierran la de más arriba en vez de cambiar de sección.
    ============================================ */
-const ventanas = [];  // abiertas, de abajo hacia arriba
+const ventanas   = [];  // abiertas, de abajo hacia arriba
+const focoPrevio = [];  // qué estaba seleccionado antes de abrir cada una
+
+// Con una ventana abierta, el resto de la página no recibe clics ni Tab.
+function bloquearFondo() {
+  const arriba = ventanas[ventanas.length - 1];
+  [...document.body.children].forEach(el => { el.inert = !!arriba && el !== arriba; });
+  document.body.style.overflow = arriba ? 'hidden' : '';
+}
 
 function abrirVentana(el) {
   if (ventanas.includes(el)) return;
   el.classList.add('open');
+  focoPrevio.push(document.activeElement);
   ventanas.push(el);
-  document.body.style.overflow = 'hidden';
+  bloquearFondo();
+  el.querySelector('.cerrar-visor, .btn-volver, .cerrar-modal-merch').focus();
   history.pushState({ ventanas: ventanas.length }, '');
 }
 
 function quitarVentana() {
   ventanas.pop().classList.remove('open');
-  if (!ventanas.length) document.body.style.overflow = '';
+  bloquearFondo();
+  focoPrevio.pop()?.focus({ preventScroll: true });
 }
 
 // cuantas: cerrar también las que están debajo (2 = esta y la anterior).
@@ -215,7 +228,10 @@ function abrirGaleria(titulo, carpeta, cantidad) {
     img.src     = ruta;
     img.loading = 'lazy';
     img.alt     = `${titulo} — foto ${i}`;
-    img.onclick = () => abrirVisor(i - 1);
+    img.tabIndex = 0;
+    img.setAttribute('role', 'button');
+    img.onclick   = () => abrirVisor(i - 1);
+    img.onkeydown = e => { if (e.key === 'Enter') abrirVisor(i - 1); };
     gridFotos.appendChild(img);
   }
 
@@ -374,10 +390,7 @@ function pintarCarrito() {
   }));
 }
 
-function abrirCarrito() {
-  abrirVentana(panelCarrito);
-  btnCerrarCarrito.focus();
-}
+const abrirCarrito = () => abrirVentana(panelCarrito);
 
 // Botones de talle en las tarjetas de las categorías que tienen "talles" en CONFIG
 document.querySelectorAll('.btn-pedir[data-producto]').forEach(btn => {
