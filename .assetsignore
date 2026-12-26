@@ -1,0 +1,11 @@
+# Archivos del repo que Cloudflare NO publica en el sitio (mismo formato que .gitignore)
+.git
+.gitignore
+.assetsignore
+.wrangler
+node_modules
+wrangler.jsonc
+README.md
+CNAME
+portfolio.json
+plantillas-email

@@ -1,0 +1,9 @@
+// Configuración de Cloudflare Workers, que publica el sitio con cada push a main.
+{
+  "name": "noctilunio",  // tiene que coincidir con el nombre del proyecto en Cloudflare
+  "compatibility_date": "2026-12-17",
+  "assets": {
+    "directory": ".",
+    "not_found_handling": "404-page"  // rutas inexistentes → 404.html
+  }
+}
