@@ -18,12 +18,12 @@ Proyecto freelance. Sitio estático en HTML, CSS y JavaScript, sin frameworks ni
 
 - **Datos editables en un solo lugar:** precios, alias, redes y avisos están en el objeto `CONFIG`, al principio de `js/main.js`. El HTML los toma con atributos `data-*`, así que cambiar un precio es editar una línea.
 - **Errores dentro del formulario:** se muestran todos juntos, con `aria-invalid`, `aria-describedby` y foco en el primer campo con error.
-- **Caché:** CSS, JS y audio se guardan 30 días en el navegador (`_headers`). El CSS y el JS llevan versión en la URL (`?v=`) para que los cambios se vean enseguida.
+- **Caché:** CSS, JS, audio y fanzine se guardan 30 días en el navegador (`_headers`). El CSS y el JS llevan versión en la URL (`?v=`) para que los cambios se vean enseguida.
 - **Seguridad:** cabeceras HTTP en `_headers` y EmailJS con versión fija e `integrity` (SRI).
 
 ## Tecnologías
 
-HTML5 · CSS3 · JavaScript · PDF.js · EmailJS · Web3Forms · Netlify · Cloudflare
+HTML5 · CSS3 · JavaScript · PDF.js · EmailJS · Web3Forms · Cloudflare Workers
 
 ## Estructura
 
@@ -37,7 +37,10 @@ HTML5 · CSS3 · JavaScript · PDF.js · EmailJS · Web3Forms · Netlify · Clou
 ├── fanzine/             portada.webp + un PDF por página (1.pdf ... 16.pdf)
 ├── remeras/, totebags/  Fotos del merch
 ├── plantillas-email/    Copia de la plantilla del mail de pedido
+├── assets/integrantes/  Fotos de la banda
 ├── _headers             Caché y cabeceras de seguridad
+├── wrangler.jsonc       Configuración de Cloudflare (publicación y página 404)
+├── .assetsignore        Archivos del repo que no se publican en el sitio
 └── portfolio.json       Datos que lee el portafolio de Nova Codding
 ```
 
@@ -51,6 +54,10 @@ python -m http.server 5510
 
 Después, abrir `http://localhost:5510`.
 
+## Publicación
+
+Cada push a `main` publica el sitio solo, en Cloudflare Workers. No hay paso de build.
+
 ## Mantenimiento
 
 | Para... | Dónde |
@@ -61,6 +68,7 @@ Después, abrir `http://localhost:5510`.
 | Agregar un video | Copiar un `.video-card` y cambiar el ID de YouTube en la imagen y en el link |
 | Agregar fotos a un álbum | Sumar los `.webp` numerados y actualizar la cantidad en `abrirGaleria(...)` |
 | Agregar páginas al fanzine | Sumar los PDF y actualizar `FANZINE_TOTAL`, en `js/main.js` |
+| Cambiar el fanzine por otro | Usar una carpeta con otro nombre: los PDF quedan 30 días en caché |
 
 Si cambia `main.css` o `main.js`, hay que subir el número de `?v=` en `index.html`.
 
